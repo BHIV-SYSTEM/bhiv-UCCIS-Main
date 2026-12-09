@@ -1,8 +1,0 @@
-=====================================
-APPEND-ONLY GUARANTEE
-=====================================
-
-✔ No overwrite mutation
-✔ No in-place modification
-✔ Replay is deterministic
-✔ Retry produces same output
