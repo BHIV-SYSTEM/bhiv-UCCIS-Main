@@ -165,16 +165,18 @@ jobs:
             # Log out from Docker Hub
             docker logout
  
-            # Create containers and named volumes without starting them
-            docker compose -f docker-compose.production.yml up --no-start
-
             # Ensure all backend persistent volumes are writable by nodejs (1001:1001)
             echo "Fixing backend volume permissions..."
-            docker compose -f docker-compose.production.yml run --rm --no-deps --user root --entrypoint sh uccis-backend \
-              -c "mkdir -p /app/database/sqlite /app/logs /app/runtime_logs /app/data && chown -R 1001:1001 /app/database/sqlite /app/logs /app/runtime_logs /app/data"
+            docker compose -f docker-compose.production.yml run -T --rm --no-deps --user root --entrypoint sh uccis-backend \
+              -c "mkdir -p /app/database/sqlite /app/logs /app/runtime_logs /app/data && chown -R 1001:1001 /app/database/sqlite /app/logs /app/runtime_logs /app/data" < /dev/null
 
             # Launch stack
-            docker compose -f docker-compose.production.yml up -d --remove-orphans
+            if ! docker compose -f docker-compose.production.yml up -d --remove-orphans; then
+              echo "docker compose up failed!"
+              docker compose -f docker-compose.production.yml ps -a
+              docker compose -f docker-compose.production.yml logs --tail=100
+              exit 1
+            fi
             
             # Verify deployment status
             docker compose -f docker-compose.production.yml ps
