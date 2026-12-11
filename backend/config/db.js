@@ -937,7 +937,7 @@ async function initializeTask33MySQL() {
 
 task33Ready = initializeTask33MySQL().catch((error) => {
   console.error("❌ Task 33 MySQL initialization failed:", error.message);
-  throw error;
+  return false;
 });
 
 // =====================================================

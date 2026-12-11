@@ -56,19 +56,23 @@ app.use(morgan("dev")); // Task 17: request logging
 // Task 21/25's "runtime_logs" dir — this uses its own "logs" directory so
 // none of those get clobbered.
 app.use((req, res, next) => {
-    const logDirTask27 = path.join(process.env.VERCEL ? "/tmp" : __dirname, "logs");
+    try {
+        const logDirTask27 = path.join(process.env.VERCEL ? "/tmp" : __dirname, "logs");
 
-    if (!fs.existsSync(logDirTask27)) {
-        fs.mkdirSync(logDirTask27, { recursive: true });
+        if (!fs.existsSync(logDirTask27)) {
+            fs.mkdirSync(logDirTask27, { recursive: true });
+        }
+
+        const logFileTask27 = path.join(logDirTask27, "runtime.log");
+
+        const messageTask27 =
+            `[${new Date().toISOString()}] ` +
+            `${req.method} ${req.originalUrl}\n`;
+
+        fs.appendFileSync(logFileTask27, messageTask27);
+    } catch (err) {
+        console.error("Task 27 request log write error:", err.message);
     }
-
-    const logFileTask27 = path.join(logDirTask27, "runtime.log");
-
-    const messageTask27 =
-        `[${new Date().toISOString()}] ` +
-        `${req.method} ${req.originalUrl}\n`;
-
-    fs.appendFileSync(logFileTask27, messageTask27);
 
     next();
 });
@@ -2835,10 +2839,17 @@ const shutdownTask33 = async () => {
 
         try {
 
-            await dbTask33.promise().end();
+            const promisedDb = typeof dbTask33?.promise === "function" ? dbTask33.promise() : null;
+            if (typeof promisedDb?.end === "function") {
+                await promisedDb.end();
+            } else if (typeof dbTask33?.close === "function") {
+                await new Promise((resolve) => dbTask33.close(() => resolve()));
+            }
 
             // Task 37: also close the Mongo connection on graceful shutdown.
-            await mongoose.connection.close();
+            if (mongoose.connection.readyState !== 0) {
+                await mongoose.connection.close();
+            }
 
             console.log("✅ Database Closed");
             console.log("✅ Server Stopped");

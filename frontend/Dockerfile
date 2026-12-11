@@ -52,7 +52,7 @@ EXPOSE 3000
 
 # Container healthcheck testing static server availability
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
+  CMD wget -q --spider http://127.0.0.1:3000/ || exit 1
 
 # Serve production build on port 3000
 CMD ["serve", "-s", "build", "-l", "3000"]

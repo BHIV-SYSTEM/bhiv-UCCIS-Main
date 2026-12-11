@@ -22,13 +22,11 @@ jobs:
 
       - name: Create stub .env for compose validation
         run: |
-          # Docker Compose config requires the referenced env_files to exist to validate schema
-          mkdir -p backend frontend
-          touch backend/.env frontend/.env
+          # Docker Compose config requires the referenced env_file to exist to validate schema
+          mkdir -p backend
+          touch backend/.env
 
       - name: Validate Docker Compose files
-        env:
-          MONGO_URI: ${{ secrets.MONGO_URI || secrets.MONGODB_URI }}
         run: |
           docker compose -f docker-compose.production.yml config
 
@@ -92,18 +90,22 @@ jobs:
           name: deployment-artifacts
 
       - name: Create env files from secrets
+        env:
+          MONGO_URI_SECRET: ${{ secrets.MONGO_URI || secrets.MONGODB_URI }}
         run: |
-          mkdir -p backend frontend
+          mkdir -p backend
           cat <<'EOF' > backend/.env
           ${{ secrets.UCCIS_BACKEND_ENV_FILE || secrets.BACKEND_ENV_FILE }}
           EOF
-          cat <<'EOF' > frontend/.env
-          ${{ secrets.UCCIS_FRONTEND_ENV_FILE || secrets.FRONTEND_ENV_FILE }}
-          EOF
+          if [ -n "${MONGO_URI_SECRET:-}" ]; then
+            grep -v '^MONGO_URI=' backend/.env > backend/.env.tmp || true
+            mv backend/.env.tmp backend/.env
+            printf 'MONGO_URI=%s\n' "$MONGO_URI_SECRET" >> backend/.env
+          fi
 
       - name: Tar deployment files
         run: |
-          tar -czf deployment.tar.gz docker-compose.production.template.yml backend frontend
+          tar -czf deployment.tar.gz docker-compose.production.template.yml backend
 
       - name: Install sshpass
         run: |
@@ -122,6 +124,8 @@ jobs:
           sshpass -p "${{ secrets.VM_PASSWORD }}" ssh -p ${{ secrets.VM_PORT }} -o StrictHostKeyChecking=no ${{ secrets.VM_USERNAME }}@${{ secrets.VM_IP }} "bash -s" << 'EOF'
             set -euo pipefail
             cd ~/UCCIS
+            # Verify tarball integrity before replacing existing deployment files
+            tar -tzf deployment.tar.gz > /dev/null
             
             # Clean directory first, preserving docs folder (Release History) and deployment tarball
             find . -mindepth 1 ! -name docs ! -path './docs/*' ! -name deployment.tar.gz -exec rm -rf {} +
@@ -146,9 +150,6 @@ jobs:
             # Generate target compose file from template with short SHA
             sed "s|IMG_TAG|${{ needs.build.outputs.sha_short }}|g" docker-compose.production.template.yml > docker-compose.production.yml
             
-            # Inject MongoDB URI
-            export MONGO_URI='${{ secrets.MONGO_URI || secrets.MONGODB_URI }}'
-            
             # Validate compose config before deploy
             docker compose -f docker-compose.production.yml config
             
@@ -158,13 +159,13 @@ jobs:
             # Log out from Docker Hub
             docker logout
  
-            # Create containers and volumes without starting them
-            docker compose -f docker-compose.production.yml create
+            # Create containers and named volumes without starting them
+            docker compose -f docker-compose.production.yml up --no-start
 
-            # Fix SQLite volume permissions for nodejs user (UID 1001:GID 65533)
-            echo "Fixing SQLite volume permissions..."
-            chown -R 1001:65533 /var/lib/docker/volumes/uccis_uccis_sqlite_data/_data
-            chmod -R u+rwX /var/lib/docker/volumes/uccis_uccis_sqlite_data/_data
+            # Ensure all backend persistent volumes are writable by nodejs (1001:1001)
+            echo "Fixing backend volume permissions..."
+            docker compose -f docker-compose.production.yml run --rm --no-deps --user root --entrypoint sh uccis-backend \
+              -c "mkdir -p /app/database/sqlite /app/logs /app/runtime_logs /app/data && chown -R 1001:1001 /app/database/sqlite /app/logs /app/runtime_logs /app/data"
 
             # Launch stack
             docker compose -f docker-compose.production.yml up -d --remove-orphans
@@ -172,43 +173,35 @@ jobs:
             # Verify deployment status
             docker compose -f docker-compose.production.yml ps
             
-            # Health Check loop (up to 12 iterations x 10s = 120s)
+            # Health Check loop (up to 18 iterations x 10s = 180s)
             echo "Waiting for UCCIS services to be healthy..."
-            for i in {1..12}; do
-              if docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=unhealthy" -q >/dev/null 2>&1; then
-                UNHEALTHY_COUNT=$(docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=unhealthy" -q | wc -l)
-                STARTING_COUNT=$(docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=starting" -q | wc -l)
-              else
-                UNHEALTHY_COUNT=0
-                STARTING_COUNT=0
-              fi
-              
-              # Backend Container & Port 5005 Health Check
-              BE_HEALTH=0
+            for i in {1..18}; do
               BE_STATUS=$(docker inspect --format='{{.State.Health.Status}}' uccis_backend 2>/dev/null || echo "missing")
-              if [ "$BE_STATUS" = "healthy" ] || curl -sf http://localhost:5005/api/health > /dev/null 2>&1; then
-                BE_HEALTH=1
+              FE_STATUS=$(docker inspect --format='{{.State.Health.Status}}' uccis_frontend 2>/dev/null || echo "missing")
+
+              BE_HTTP=0
+              if curl -sf http://127.0.0.1:5005/api/health > /dev/null 2>&1; then
+                BE_HTTP=1
               fi
 
-              # Frontend Port 3010 Health Check
-              FE_HEALTH=0
-              if curl -sf http://localhost:3010 > /dev/null 2>&1; then
-                FE_HEALTH=1
+              FE_HTTP=0
+              if curl -sf http://127.0.0.1:3010/ > /dev/null 2>&1; then
+                FE_HTTP=1
               fi
               
-              if [ "$UNHEALTHY_COUNT" -eq 0 ] && [ "$STARTING_COUNT" -eq 0 ] && [ "$BE_HEALTH" -eq 1 ] && [ "$FE_HEALTH" -eq 1 ]; then
+              if [ "$BE_STATUS" = "healthy" ] && [ "$FE_STATUS" = "healthy" ] && [ "$BE_HTTP" -eq 1 ] && [ "$FE_HTTP" -eq 1 ]; then
                 echo "All UCCIS containers, backend (5005), and frontend (3010) are healthy!"
                 break
               fi
               
-              if [ "$i" -eq 12 ]; then
-                echo "Health check failed after 120s!"
+              if [ "$i" -eq 18 ]; then
+                echo "Health check failed after 180s! (backend_status=$BE_STATUS, frontend_status=$FE_STATUS, backend_http=$BE_HTTP, frontend_http=$FE_HTTP)"
                 docker compose -f docker-compose.production.yml ps
                 docker compose -f docker-compose.production.yml logs --tail=100
                 exit 1
               fi
               
-              echo "Status: $STARTING_COUNT starting, $UNHEALTHY_COUNT unhealthy, backend=$BE_HEALTH, frontend=$FE_HEALTH. Retrying in 10s..."
+              echo "Status: backend=$BE_STATUS (http=$BE_HTTP), frontend=$FE_STATUS (http=$FE_HTTP). Retrying in 10s..."
               sleep 10
             done
             
@@ -279,9 +272,12 @@ jobs:
               
               echo "🚨 Deployment failed! Rolling back to last healthy tag: $LAST_HEALTHY_TAG"
               
+              if [ ! -f docker-compose.production.template.yml ]; then
+                echo "⚠️ docker-compose.production.template.yml missing on VM. Cannot perform automatic rollback."
+                exit 1
+              fi
+
               sed "s|IMG_TAG|$LAST_HEALTHY_TAG|g" docker-compose.production.template.yml > docker-compose.production.yml
-              
-              export MONGO_URI='${{ secrets.MONGO_URI || secrets.MONGODB_URI }}'
               
               echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
               docker compose -f docker-compose.production.yml pull
@@ -291,39 +287,33 @@ jobs:
               docker compose -f docker-compose.production.yml ps
               
               echo "Waiting for rollback services to be healthy..."
-              for i in {1..12}; do
-                if docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=unhealthy" -q >/dev/null 2>&1; then
-                  UNHEALTHY_COUNT=$(docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=unhealthy" -q | wc -l)
-                  STARTING_COUNT=$(docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=starting" -q | wc -l)
-                else
-                  UNHEALTHY_COUNT=0
-                  STARTING_COUNT=0
-                fi
-                
-                BE_HEALTH=0
+              for i in {1..18}; do
                 BE_STATUS=$(docker inspect --format='{{.State.Health.Status}}' uccis_backend 2>/dev/null || echo "missing")
-                if [ "$BE_STATUS" = "healthy" ] || curl -sf http://localhost:5005/api/health > /dev/null 2>&1; then
-                  BE_HEALTH=1
+                FE_STATUS=$(docker inspect --format='{{.State.Health.Status}}' uccis_frontend 2>/dev/null || echo "missing")
+
+                BE_HTTP=0
+                if curl -sf http://127.0.0.1:5005/api/health > /dev/null 2>&1; then
+                  BE_HTTP=1
                 fi
 
-                FE_HEALTH=0
-                if curl -sf http://localhost:3010 > /dev/null 2>&1; then
-                  FE_HEALTH=1
+                FE_HTTP=0
+                if curl -sf http://127.0.0.1:3010/ > /dev/null 2>&1; then
+                  FE_HTTP=1
                 fi
                 
-                if [ "$UNHEALTHY_COUNT" -eq 0 ] && [ "$STARTING_COUNT" -eq 0 ] && [ "$BE_HEALTH" -eq 1 ] && [ "$FE_HEALTH" -eq 1 ]; then
+                if [ "$BE_STATUS" = "healthy" ] && [ "$FE_STATUS" = "healthy" ] && [ "$BE_HTTP" -eq 1 ] && [ "$FE_HTTP" -eq 1 ]; then
                   echo "Rollback deployment is healthy!"
                   echo "| $(date -u +'%Y-%m-%d %H:%M:%S UTC') | $LAST_HEALTHY_TAG | ROLLBACK_SUCCESS | Rollback from failed ${{ needs.build.outputs.sha_short }} is healthy |" >> docs/RELEASE_HISTORY.md
                   exit 0
                 fi
                 
-                if [ "$i" -eq 12 ]; then
-                  echo "Rollback health check failed!"
+                if [ "$i" -eq 18 ]; then
+                  echo "Rollback health check failed! (backend_status=$BE_STATUS, frontend_status=$FE_STATUS, backend_http=$BE_HTTP, frontend_http=$FE_HTTP)"
                   echo "| $(date -u +'%Y-%m-%d %H:%M:%S UTC') | $LAST_HEALTHY_TAG | ROLLBACK_FAILED | Rollback from failed ${{ needs.build.outputs.sha_short }} failed health check |" >> docs/RELEASE_HISTORY.md
                   exit 1
                 fi
                 
-                echo "Status: $STARTING_COUNT starting, $UNHEALTHY_COUNT unhealthy, backend=$BE_HEALTH, frontend=$FE_HEALTH. Retrying in 10s..."
+                echo "Status: backend=$BE_STATUS (http=$BE_HTTP), frontend=$FE_STATUS (http=$FE_HTTP). Retrying in 10s..."
                 sleep 10
               done
             else

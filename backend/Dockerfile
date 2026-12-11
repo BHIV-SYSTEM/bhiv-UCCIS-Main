@@ -6,18 +6,20 @@
 # ------------------------------------------------------------
 # Stage 1: Build & Dependencies
 # ------------------------------------------------------------
-FROM node:20-alpine AS builder
+FROM node:20-bookworm-slim AS builder
 
 WORKDIR /app
 
-# Install native build tools for compiling sqlite3 native bindings if needed
-RUN apk add --no-cache python3 make g++
+# Install native build tools only if sqlite3 needs a source fallback
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends python3 make g++ && \
+    rm -rf /var/lib/apt/lists/*
 
 # Copy package dependency manifests
 COPY package*.json ./
 
-# Install dependencies (fallback to npm install if lockfile needs sync)
-RUN npm ci || npm install
+# Install production dependencies deterministically from lockfile
+RUN npm ci --omit=dev
 
 # Copy backend source code
 COPY . .
@@ -25,18 +27,20 @@ COPY . .
 # ------------------------------------------------------------
 # Stage 2: Production Runtime
 # ------------------------------------------------------------
-FROM node:20-alpine
+FROM node:20-bookworm-slim
 
 WORKDIR /app
 
-# Install dumb-init for clean process signal handling and curl for container healthcheck
-RUN apk add --no-cache dumb-init curl
+# Install dumb-init for signal handling and curl for container healthcheck
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends dumb-init curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
 # Create non-root user for security compliance
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001
+RUN groupadd -g 1001 nodejs && \
+    useradd -m -u 1001 -g nodejs -s /bin/sh nodejs
 
-# Copy application and node_modules from builder stage
+# Copy application and production node_modules from builder stage
 COPY --from=builder --chown=nodejs:nodejs /app /app
 
 # Ensure runtime directories exist with appropriate ownership
@@ -51,7 +55,7 @@ EXPOSE 5000
 
 # Container-level healthcheck against the UCCIS health endpoint
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -f http://localhost:5000/api/health || exit 1
+  CMD curl -fsS http://127.0.0.1:5000/api/health || exit 1
 
 # Process supervisor
 ENTRYPOINT ["dumb-init", "--"]
