@@ -1,7 +1,5 @@
-// src/app/routes.jsx
 
 import React from "react";
-
 import {
   Routes,
   Route,
@@ -9,116 +7,186 @@ import {
 } from "react-router-dom";
 
 /* =========================
+   AUTHENTICATION PAGES
+========================= */
+
+import Login from "../components/Login";
+import Register from "../components/Register";
+
+/* =========================
+   EXISTING DASHBOARDS
+========================= */
+
+import Dashboard from "../pages/Dashboard";
+import AISDashboard from "../pages/AISDashboard";
+import MainCommandDashboard from "../components/MainCommandDashboard";
+
+/* =========================
+   NAGARPRANALI+ MODULES
+========================= */
+
+import NagarpranaliGarbage from "../nagarpranali/NagarpranaliGarbage";
+import NagarpranaliRoad from "../nagarpranali/NagarpranaliRoad";
+import NagarpranaliWater from "../nagarpranali/NagarpranaliWater";
+import NagarpranaliFlooding from "../nagarpranali/NagarpranaliFlooding";
+
+/* =========================
    PHASE 1 — CORE DASHBOARD
 ========================= */
 
-import MinisterDashboard
-from "../pages/MinisterDashboard";
-
-import ReplayCenter
-from "../pages/ReplayCenter";
+import MinisterDashboard from "../components/MinisterDashboard";
+import ReplayCenter from "../components/ReplayCenter";
 
 /* =========================
    PHASE 2 — MINISTERIAL LAYER
 ========================= */
 
-import MinisterOperationalCenter
-from "../pages/MinisterOperationalCenter";
+import MinisterOperationalCenter from "../components/MinisterOperationalCenter";
 
 /* =========================
    PHASE 3 — SECRETARY LAYER
 ========================= */
 
-import PrincipalSecretaryDashboard
-from "../pages/PrincipalSecretaryDashboard";
+import PrincipalSecretaryDashboard from "../components/PrincipalSecretaryDashboard";
 
 /* =========================
    PHASE 4 — OSD + FIELD
 ========================= */
 
-import OSDOperationalCenter
-from "../pages/OSDOperationalCenter";
-
-import FieldOperationsDashboard
-from "../pages/FieldOperationsDashboard";
+import OSDOperationalCenter from "../components/OSDOperationalCenter";
+import FieldOperationsDashboard from "../components/FieldOperationsDashboard";
 
 /* =========================
    PHASE 5 — REPLAY STORY
 ========================= */
 
-import ReplayStoryPage
-from "../pages/ReplayStoryPage";
+import ReplayStoryPage from "../components/ReplayStoryPage";
 
 /* =========================
    PHASE 6 — REPLAY VALIDATION
 ========================= */
 
-import ReplayValidationPage
-from "../pages/ReplayValidationPage";
+import ReplayValidationPage from "../components/ReplayValidationPage";
 
 /* =========================
    PHASE 7 — LIVE OPERATIONS
 ========================= */
 
-import LiveOperationsPage
-from "../pages/LiveOperationsPage";
+import LiveOperationsPage from "../components/LiveOperationsPage";
 
 /* =========================
    PHASE 8 — TECHNICAL LAYER
 ========================= */
 
-import TechnicalInspectionPage
-from "../technical/pages/TechnicalInspectionPage";
-
-import AdminModePage
-from "../technical/pages/AdminModePage";
-
-import AuditModePage
-from "../technical/pages/AuditModePage";
+import TechnicalInspectionPage from "../technical/pages/TechnicalInspectionPage";
+import AdminModePage from "../technical/pages/AdminModePage";
+import AuditModePage from "../technical/pages/AuditModePage";
 
 /* =========================
    PHASE 9 — RELIABILITY
 ========================= */
 
-import ReliabilityOperationsPage
-from "../pages/ReliabilityOperationsPage";
+import ReliabilityOperationsPage from "../components/ReliabilityOperationsPage";
 
 /* =========================
    PHASE 10 — PILOT PROOF
 ========================= */
 
-import MinisterialPilotProofPage
-from "../pages/MinisterialPilotProofPage";
+import MinisterialPilotProofPage from "../components/MinisterialPilotProofPage";
 
 /* =========================
    UNIFIED DASHBOARD
 ========================= */
 
-import UCCISUnifiedDashboard
-from "../pages/UCCISUnifiedDashboard";
+import UCCISUnifiedDashboard from "../components/UCCISUnifiedDashboard";
+
 
 export default function AppRoutes() {
-
   return (
-
     <Routes>
 
       {/* =========================
-          DEFAULT LANDING
+          PUBLIC AUTHENTICATION
       ========================= */}
 
       <Route
         path="/"
-        element={
-          <Navigate
-            to="/uccis-dashboard"
-            replace
-          />
-        }
+        element={<Navigate to="/login" replace />}
+      />
+
+      <Route
+        path="/login"
+        element={<Login />}
+      />
+
+      <Route
+        path="/register"
+        element={<Register />}
       />
 
       {/* =========================
-          UNIFIED DASHBOARD
+          NAGARPRANALI+ GARBAGE
+      ========================= */}
+
+      {/* Citizen garbage complaint form */}
+      <Route
+        path="/nagarpranali"
+        element={<NagarpranaliGarbage />}
+      />
+
+      {/* Garbage department operations */}
+      <Route
+        path="/nagarpranali/operations"
+        element={<NagarpranaliGarbage operationsMode />}
+      />
+
+      {/* =========================
+          NAGARPRANALI+ ROAD
+      ========================= */}
+
+      {/* Citizen road damage / pothole complaint form */}
+      <Route
+        path="/nagarpranali/road"
+        element={<NagarpranaliRoad />}
+      />
+
+      {/* Road department operations */}
+      <Route
+        path="/nagarpranali/road/operations"
+        element={<NagarpranaliRoad operationsMode />}
+      />
+
+      {/* =========================
+          NAGARPRANALI+ WATER
+      ========================= */}
+
+      {/* Citizen water leakage / water accumulation complaint */}
+      <Route
+        path="/nagarpranali/water"
+        element={<NagarpranaliWater />}
+      />
+
+      {/* =========================
+          NAGARPRANALI+ FLOODING
+      ========================= */}
+
+      {/* Citizen flooding complaint form */}
+      <Route
+        path="/nagarpranali/flooding"
+        element={<NagarpranaliFlooding />}
+      />
+
+      {/* =========================
+          MAIN COMMAND CENTER
+      ========================= */}
+
+      <Route
+        path="/command-center"
+        element={<MainCommandDashboard />}
+      />
+
+      {/* =========================
+          UNIFIED UCCIS DASHBOARD
       ========================= */}
 
       <Route
@@ -127,7 +195,26 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 1 ROUTES
+          EXISTING MODULE DASHBOARDS
+      ========================= */}
+
+      <Route
+        path="/modules"
+        element={<Dashboard />}
+      />
+
+      <Route
+        path="/ais"
+        element={<AISDashboard />}
+      />
+
+      <Route
+        path="/phase/*"
+        element={<Dashboard />}
+      />
+
+      {/* =========================
+          PHASE 1
       ========================= */}
 
       <Route
@@ -141,7 +228,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 2 ROUTE
+          PHASE 2
       ========================= */}
 
       <Route
@@ -150,7 +237,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 3 ROUTE
+          PHASE 3
       ========================= */}
 
       <Route
@@ -159,7 +246,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 4 ROUTES
+          PHASE 4
       ========================= */}
 
       <Route
@@ -173,7 +260,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 5 ROUTE
+          PHASE 5
       ========================= */}
 
       <Route
@@ -182,7 +269,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 6 ROUTE
+          PHASE 6
       ========================= */}
 
       <Route
@@ -191,7 +278,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 7 ROUTE
+          PHASE 7
       ========================= */}
 
       <Route
@@ -200,7 +287,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 8 ROUTES
+          PHASE 8
       ========================= */}
 
       <Route
@@ -219,7 +306,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 9 ROUTE
+          PHASE 9
       ========================= */}
 
       <Route
@@ -228,7 +315,7 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          PHASE 10 ROUTE
+          PHASE 10
       ========================= */}
 
       <Route
@@ -237,44 +324,14 @@ export default function AppRoutes() {
       />
 
       {/* =========================
-          FALLBACK ROUTE
+          UNKNOWN ROUTES
       ========================= */}
 
       <Route
         path="*"
-        element={
-
-          <div className="min-h-screen flex items-center justify-center bg-gray-100">
-
-            <div className="bg-white p-10 rounded-2xl shadow-xl text-center">
-
-              <h1 className="text-6xl font-bold text-red-600">
-
-                404
-
-              </h1>
-
-              <p className="mt-4 text-2xl font-semibold">
-
-                Operational Route Not Found
-
-              </p>
-
-              <p className="mt-3 text-gray-500">
-
-                Requested operational layer unavailable.
-
-              </p>
-
-            </div>
-
-          </div>
-
-        }
+        element={<Navigate to="/login" replace />}
       />
 
     </Routes>
-
   );
-
 }
