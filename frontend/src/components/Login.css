@@ -1,0 +1,402 @@
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px 55px;
+  background:
+    radial-gradient(circle at 15% 15%, #123b5c 0, transparent 35%),
+    radial-gradient(circle at 85% 85%, #102d48 0, transparent 35%), #061321;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #ffffff;
+  position: relative;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 510px;
+  padding: 32px;
+  background: rgba(12, 31, 49, 0.97);
+  border: 1px solid #24445f;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+/* =========================
+   BRANDING
+========================= */
+
+.login-logo {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #087fbd, #1556a5);
+  color: white;
+  font-size: 35px;
+  font-weight: bold;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+
+.login-subtitle {
+  margin: 9px 0 28px;
+  color: #9eb8ce;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* =========================
+   LOGIN HEADING
+========================= */
+
+.login-heading {
+  margin-bottom: 27px;
+}
+
+.login-heading h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.login-heading p {
+  margin: 0;
+  font-size: 14px;
+  color: #9eb8ce;
+  line-height: 1.5;
+}
+
+/* =========================
+   FORM FIELDS
+========================= */
+
+.login-field {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.login-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #dce9f5;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.login-field input {
+  width: 100%;
+  height: 49px;
+  padding: 0 13px;
+  border: 1px solid #36546d;
+  border-radius: 8px;
+  outline: none;
+  background: #091c2d;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.login-field input:focus {
+  border-color: #22a6e8;
+  box-shadow: 0 0 0 3px rgba(34, 166, 232, 0.13);
+}
+
+.login-field input::placeholder {
+  color: #7890a5;
+}
+
+/* =========================
+   PASSWORD
+========================= */
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  border: 1px solid #36546d;
+  border-radius: 8px;
+  background: #091c2d;
+  overflow: hidden;
+}
+
+.password-wrapper input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+}
+
+.password-wrapper input:focus {
+  box-shadow: none;
+}
+
+.password-toggle {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: #54baff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.password-toggle:hover {
+  color: #ffffff;
+}
+
+/* =========================
+   ERROR MESSAGE
+========================= */
+
+.login-error {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #a63d49;
+  border-radius: 8px;
+  background: #421c27;
+  color: #ffb7c0;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================
+   CITIZEN COMPLAINT SERVICES
+========================= */
+
+.citizen-services {
+  margin-top: 29px;
+  text-align: center;
+}
+
+.citizen-services-heading {
+  margin-bottom: 16px;
+}
+
+.citizen-services-heading h3 {
+  margin: 0 0 7px;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.citizen-services-heading p {
+  margin: 0;
+  color: #9eb8ce;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* TWO COMPLAINT CARDS */
+
+.complaint-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.complaint-card {
+  min-width: 0;
+  min-height: 190px;
+  padding: 17px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid #315d7c;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #102b40, #0b2033);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.complaint-card:hover {
+  transform: translateY(-4px);
+  border-color: #48b6f5;
+  background: linear-gradient(145deg, #153b57, #102b40);
+  box-shadow: 0 9px 22px rgba(0, 0, 0, 0.25);
+}
+
+.complaint-card:focus-visible {
+  outline: 3px solid #70c8ff;
+  outline-offset: 3px;
+}
+
+.complaint-icon {
+  width: 43px;
+  height: 43px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 25px;
+}
+
+.complaint-card-title {
+  margin-bottom: 8px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.complaint-card-description {
+  min-height: 40px;
+  color: #a9c4db;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.complaint-card-action {
+  margin-top: auto;
+  padding-top: 13px;
+  color: #65c4ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================
+   STAFF REGISTER
+========================= */
+
+.login-staff-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 11px 14px;
+  border: 1px solid #315d7c;
+  border-radius: 9px;
+  background: transparent;
+  color: #a9c4db;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.login-staff-button:hover {
+  border-color: #54baff;
+  background: rgba(30, 139, 203, 0.12);
+  color: #ffffff;
+}
+
+/* =========================
+   SIGN IN BUTTON
+========================= */
+
+.login-button {
+  width: 100%;
+  height: 51px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #087fbd, #1762c2);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.login-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0798df, #2477df);
+  transform: translateY(-1px);
+}
+
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.login-footer {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #294258;
+  color: #819db3;
+  font-size: 12px;
+}
+
+.login-bottom {
+  margin-top: 22px;
+  color: #7890a5;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 600px) {
+  .login-page {
+    justify-content: flex-start;
+    padding: 25px 14px;
+  }
+
+  .login-card {
+    max-width: 430px;
+    padding: 27px 20px;
+  }
+
+  .login-card h1 {
+    font-size: 30px;
+  }
+
+  .login-heading h2 {
+    font-size: 23px;
+  }
+
+  .complaint-options {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .complaint-card {
+    min-height: 155px;
+    padding: 16px;
+  }
+
+  .complaint-card-description {
+    min-height: auto;
+  }
+
+  .login-bottom {
+    position: static;
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 350px) {
+  .login-card {
+    padding: 23px 15px;
+  }
+
+  .citizen-services-heading h3 {
+    font-size: 17px;
+  }
+
+  .complaint-card-title {
+    font-size: 14px;
+  }
+}
