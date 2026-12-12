@@ -101,6 +101,10 @@ const addTimelineEvent = (
   note,
   actor = "UCCIS System"
 ) => {
+  if (!Array.isArray(complaint.timeline)) {
+    complaint.timeline = [];
+  }
+
   complaint.timeline.push({
     action,
     note,
@@ -116,47 +120,84 @@ const integrateComplaint = async (complaint) => {
   try {
     complaint.evidence_status = "Pending";
     complaint.evidence_error = "";
+
     await complaint.save();
 
+    // Step 1: Generate Signal and Bucket artifact.
     const integration =
       await createComplaintArtifact(complaint);
 
+    // Step 2: Validate integration response.
     if (
       !integration ||
       !integration.trace_id ||
       !integration.signal_id ||
-      !integration.bucket_artifact_id
+      !integration.bucket_artifact_id ||
+      !integration.bucket_hash ||
+      !Number.isInteger(
+        Number(integration.bucket_sequence)
+      ) ||
+      Number(integration.bucket_sequence) < 1
     ) {
       throw new Error(
-        "Signal or Bucket response is missing required identifiers."
+        "Signal or Bucket response is missing required identifiers or metadata."
       );
     }
 
-    // Save actual identifiers returned by the integration.
+    // Step 3: Save actual Signal identifiers.
     complaint.trace_id = integration.trace_id;
     complaint.signal_id = integration.signal_id;
 
+    // Step 4: Save Bucket artifact information.
     complaint.bucket_artifact_id =
       integration.bucket_artifact_id;
 
+    complaint.bucket_hash =
+      integration.bucket_hash;
+
+    complaint.bucket_sequence =
+      integration.bucket_sequence;
+
+    complaint.bucket_parent_hash =
+      integration.bucket_parent_hash || null;
+
+    // Step 5: Update evidence status.
     complaint.evidence_status = "Completed";
     complaint.evidence_error = "";
     complaint.evidence_created_at = new Date();
 
+    // Step 6: Record integration in complaint timeline.
     addTimelineEvent(
       complaint,
       "UCCIS evidence artifact created",
-      `Signal ID: ${integration.signal_id}; Trace ID: ${integration.trace_id}; Bucket Artifact ID: ${integration.bucket_artifact_id}`
+      `Signal ID: ${integration.signal_id}; ` +
+      `Trace ID: ${integration.trace_id}; ` +
+      `Bucket Artifact ID: ${integration.bucket_artifact_id}; ` +
+      `Sequence: ${integration.bucket_sequence}; ` +
+      `Hash: ${integration.bucket_hash}`
     );
 
+    // Step 7: Persist all integration metadata.
     await complaint.save();
 
     return {
       success: true,
       status: "Completed",
+
       trace_id: integration.trace_id,
       signal_id: integration.signal_id,
-      bucket_artifact_id: integration.bucket_artifact_id
+
+      bucket_artifact_id:
+        integration.bucket_artifact_id,
+
+      bucket_hash:
+        integration.bucket_hash,
+
+      bucket_sequence:
+        integration.bucket_sequence,
+
+      bucket_parent_hash:
+        integration.bucket_parent_hash || null
     };
 
   } catch (error) {
@@ -165,13 +206,15 @@ const integrateComplaint = async (complaint) => {
       error.message
     );
 
-    // The original complaint remains saved.
+    // Original complaint remains saved.
     try {
       complaint.evidence_status = "Failed";
 
       complaint.evidence_error =
-        String(error.message || "Evidence integration failed.")
-          .slice(0, 1000);
+        String(
+          error.message ||
+          "Evidence integration failed."
+        ).slice(0, 1000);
 
       addTimelineEvent(
         complaint,
@@ -215,6 +258,7 @@ const createComplaint = async ({
   try {
     const data = req.body || {};
 
+    // Validate citizen details.
     const validationError =
       validateCitizenDetails(data);
 
@@ -225,6 +269,7 @@ const createComplaint = async ({
       });
     }
 
+    // Step 1: Save original complaint.
     const complaint = await CivicComplaint.create({
       citizenName: data.citizenName.trim(),
 
@@ -246,9 +291,13 @@ const createComplaint = async ({
       description: data.description.trim(),
 
       category,
+
       assignedDepartment: department,
+
       status: "Submitted",
+
       priority,
+
       source,
 
       evidence_status: "Pending",
@@ -262,27 +311,50 @@ const createComplaint = async ({
       ]
     });
 
-    // Generate Signal and Bucket evidence.
+    // Step 2: Generate Signal and Bucket evidence.
     const integration =
       await integrateComplaint(complaint);
 
+    // Step 3: Return complaint and integration details.
     return res.status(201).json({
       success: true,
       message: successMessage,
 
       complaint: {
         complaintNumber: complaint.complaintNumber,
+
         category: complaint.category,
+
         status: complaint.status,
+
         priority: complaint.priority,
-        assignedDepartment: complaint.assignedDepartment,
+
+        assignedDepartment:
+          complaint.assignedDepartment,
+
         createdAt: complaint.createdAt,
 
         trace_id: complaint.trace_id,
-        signal_id: complaint.signal_id,
-        bucket_artifact_id: complaint.bucket_artifact_id,
 
-        evidence_status: complaint.evidence_status
+        signal_id: complaint.signal_id,
+
+        bucket_artifact_id:
+          complaint.bucket_artifact_id,
+
+        bucket_hash:
+          complaint.bucket_hash,
+
+        bucket_sequence:
+          complaint.bucket_sequence,
+
+        bucket_parent_hash:
+          complaint.bucket_parent_hash,
+
+        evidence_status:
+          complaint.evidence_status,
+
+        evidence_error:
+          complaint.evidence_error
       },
 
       integration
@@ -395,7 +467,9 @@ exports.listComplaints = async (req, res) => {
 
     if (
       evidence_status &&
-      ["Pending", "Completed", "Failed"].includes(evidence_status)
+      ["Pending", "Completed", "Failed"].includes(
+        evidence_status
+      )
     ) {
       filter.evidence_status = evidence_status;
     }
@@ -472,7 +546,7 @@ exports.trackComplaint = async (req, res) => {
         citizenEmail: email
       })
         .select(
-          "complaintNumber category location ward status priority assignedDepartment resolutionNote timeline createdAt updatedAt"
+          "complaintNumber category location ward status priority assignedDepartment resolutionNote timeline createdAt updatedAt evidence_status evidence_error trace_id signal_id bucket_artifact_id bucket_hash bucket_sequence bucket_parent_hash"
         )
         .lean();
 
