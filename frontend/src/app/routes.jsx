@@ -1,337 +1,95 @@
-
 import React from "react";
-import {
-  Routes,
-  Route,
-  Navigate
-} from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
-/* =========================
-   AUTHENTICATION PAGES
-========================= */
+import Login from "../components/Login.jsx";
+import Register from "../components/Register.jsx";
 
-import Login from "../components/Login";
-import Register from "../components/Register";
+import Dashboard from "../pages/Dashboard.jsx";
+import AISDashboard from "../pages/AISDashboard.jsx";
+import MainCommandDashboard from "../components/MainCommandDashboard.jsx";
 
-/* =========================
-   EXISTING DASHBOARDS
-========================= */
-
-import Dashboard from "../pages/Dashboard";
-import AISDashboard from "../pages/AISDashboard";
-import MainCommandDashboard from "../components/MainCommandDashboard";
-
-/* =========================
-   NAGARPRANALI+ MODULES
-========================= */
-
-import NagarpranaliGarbage from "../nagarpranali/NagarpranaliGarbage";
-import NagarpranaliRoad from "../nagarpranali/NagarpranaliRoad";
-import NagarpranaliWater from "../nagarpranali/NagarpranaliWater";
-import NagarpranaliFlooding from "../nagarpranali/NagarpranaliFlooding";
-
-/* =========================
-   PHASE 1 — CORE DASHBOARD
-========================= */
+import NagarpranaliGarbage from "../nagarpranali/NagarpranaliGarbage.js";
+import NagarpranaliRoad from "../nagarpranali/NagarpranaliRoad.js";
+import NagarpranaliWater from "../nagarpranali/NagarpranaliWater.js";
+import NagarpranaliFlooding from "../nagarpranali/NagarpranaliFlooding.js";
 
 import MinisterDashboard from "../components/MinisterDashboard";
 import ReplayCenter from "../components/ReplayCenter";
-
-/* =========================
-   PHASE 2 — MINISTERIAL LAYER
-========================= */
-
 import MinisterOperationalCenter from "../components/MinisterOperationalCenter";
-
-/* =========================
-   PHASE 3 — SECRETARY LAYER
-========================= */
-
 import PrincipalSecretaryDashboard from "../components/PrincipalSecretaryDashboard";
-
-/* =========================
-   PHASE 4 — OSD + FIELD
-========================= */
-
 import OSDOperationalCenter from "../components/OSDOperationalCenter";
 import FieldOperationsDashboard from "../components/FieldOperationsDashboard";
-
-/* =========================
-   PHASE 5 — REPLAY STORY
-========================= */
-
 import ReplayStoryPage from "../components/ReplayStoryPage";
-
-/* =========================
-   PHASE 6 — REPLAY VALIDATION
-========================= */
-
 import ReplayValidationPage from "../components/ReplayValidationPage";
-
-/* =========================
-   PHASE 7 — LIVE OPERATIONS
-========================= */
-
 import LiveOperationsPage from "../components/LiveOperationsPage";
-
-/* =========================
-   PHASE 8 — TECHNICAL LAYER
-========================= */
 
 import TechnicalInspectionPage from "../technical/pages/TechnicalInspectionPage";
 import AdminModePage from "../technical/pages/AdminModePage";
 import AuditModePage from "../technical/pages/AuditModePage";
 
-/* =========================
-   PHASE 9 — RELIABILITY
-========================= */
-
 import ReliabilityOperationsPage from "../components/ReliabilityOperationsPage";
-
-/* =========================
-   PHASE 10 — PILOT PROOF
-========================= */
-
 import MinisterialPilotProofPage from "../components/MinisterialPilotProofPage";
-
-/* =========================
-   UNIFIED DASHBOARD
-========================= */
-
 import UCCISUnifiedDashboard from "../components/UCCISUnifiedDashboard";
-
 
 export default function AppRoutes() {
   return (
     <Routes>
+      {/* Public authentication */}
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
-      {/* =========================
-          PUBLIC AUTHENTICATION
-      ========================= */}
+      {/* Nagarpranali citizen complaint forms */}
+      <Route path="/nagarpranali" element={<NagarpranaliGarbage />} />
+      <Route path="/nagarpranali/operations" element={<NagarpranaliGarbage operationsMode />} />
+      <Route path="/nagarpranali/road" element={<NagarpranaliRoad />} />
+      <Route path="/nagarpranali/road/operations" element={<NagarpranaliRoad operationsMode />} />
+      <Route path="/nagarpranali/water" element={<NagarpranaliWater />} />
+      <Route path="/nagarpranali/flooding" element={<NagarpranaliFlooding />} />
 
-      <Route
-        path="/"
-        element={<Navigate to="/login" replace />}
-      />
+      {/* Main dashboards */}
+      <Route path="/command-center" element={<MainCommandDashboard />} />
+      <Route path="/uccis-dashboard" element={<UCCISUnifiedDashboard />} />
+      <Route path="/modules" element={<Dashboard />} />
+      <Route path="/ais" element={<AISDashboard />} />
+      <Route path="/phase/*" element={<Dashboard />} />
 
-      <Route
-        path="/login"
-        element={<Login />}
-      />
+      {/* Phase 1 */}
+      <Route path="/dashboard" element={<MinisterDashboard />} />
+      <Route path="/replay" element={<ReplayCenter />} />
 
-      <Route
-        path="/register"
-        element={<Register />}
-      />
+      {/* Phase 2 */}
+      <Route path="/minister" element={<MinisterOperationalCenter />} />
 
-      {/* =========================
-          NAGARPRANALI+ GARBAGE
-      ========================= */}
+      {/* Phase 3 */}
+      <Route path="/secretary" element={<PrincipalSecretaryDashboard />} />
 
-      {/* Citizen garbage complaint form */}
-      <Route
-        path="/nagarpranali"
-        element={<NagarpranaliGarbage />}
-      />
+      {/* Phase 4 */}
+      <Route path="/osd" element={<OSDOperationalCenter />} />
+      <Route path="/field" element={<FieldOperationsDashboard />} />
 
-      {/* Garbage department operations */}
-      <Route
-        path="/nagarpranali/operations"
-        element={<NagarpranaliGarbage operationsMode />}
-      />
+      {/* Phase 5 */}
+      <Route path="/replay-story" element={<ReplayStoryPage />} />
 
-      {/* =========================
-          NAGARPRANALI+ ROAD
-      ========================= */}
+      {/* Phase 6 */}
+      <Route path="/replay-validation" element={<ReplayValidationPage />} />
 
-      {/* Citizen road damage / pothole complaint form */}
-      <Route
-        path="/nagarpranali/road"
-        element={<NagarpranaliRoad />}
-      />
+      {/* Phase 7 */}
+      <Route path="/live" element={<LiveOperationsPage />} />
 
-      {/* Road department operations */}
-      <Route
-        path="/nagarpranali/road/operations"
-        element={<NagarpranaliRoad operationsMode />}
-      />
+      {/* Phase 8 */}
+      <Route path="/technical-inspection" element={<TechnicalInspectionPage />} />
+      <Route path="/admin" element={<AdminModePage />} />
+      <Route path="/audit" element={<AuditModePage />} />
 
-      {/* =========================
-          NAGARPRANALI+ WATER
-      ========================= */}
+      {/* Phase 9 */}
+      <Route path="/reliability" element={<ReliabilityOperationsPage />} />
 
-      {/* Citizen water leakage / water accumulation complaint */}
-      <Route
-        path="/nagarpranali/water"
-        element={<NagarpranaliWater />}
-      />
+      {/* Phase 10 */}
+      <Route path="/pilot-proof" element={<MinisterialPilotProofPage />} />
 
-      {/* =========================
-          NAGARPRANALI+ FLOODING
-      ========================= */}
-
-      {/* Citizen flooding complaint form */}
-      <Route
-        path="/nagarpranali/flooding"
-        element={<NagarpranaliFlooding />}
-      />
-
-      {/* =========================
-          MAIN COMMAND CENTER
-      ========================= */}
-
-      <Route
-        path="/command-center"
-        element={<MainCommandDashboard />}
-      />
-
-      {/* =========================
-          UNIFIED UCCIS DASHBOARD
-      ========================= */}
-
-      <Route
-        path="/uccis-dashboard"
-        element={<UCCISUnifiedDashboard />}
-      />
-
-      {/* =========================
-          EXISTING MODULE DASHBOARDS
-      ========================= */}
-
-      <Route
-        path="/modules"
-        element={<Dashboard />}
-      />
-
-      <Route
-        path="/ais"
-        element={<AISDashboard />}
-      />
-
-      <Route
-        path="/phase/*"
-        element={<Dashboard />}
-      />
-
-      {/* =========================
-          PHASE 1
-      ========================= */}
-
-      <Route
-        path="/dashboard"
-        element={<MinisterDashboard />}
-      />
-
-      <Route
-        path="/replay"
-        element={<ReplayCenter />}
-      />
-
-      {/* =========================
-          PHASE 2
-      ========================= */}
-
-      <Route
-        path="/minister"
-        element={<MinisterOperationalCenter />}
-      />
-
-      {/* =========================
-          PHASE 3
-      ========================= */}
-
-      <Route
-        path="/secretary"
-        element={<PrincipalSecretaryDashboard />}
-      />
-
-      {/* =========================
-          PHASE 4
-      ========================= */}
-
-      <Route
-        path="/osd"
-        element={<OSDOperationalCenter />}
-      />
-
-      <Route
-        path="/field"
-        element={<FieldOperationsDashboard />}
-      />
-
-      {/* =========================
-          PHASE 5
-      ========================= */}
-
-      <Route
-        path="/replay-story"
-        element={<ReplayStoryPage />}
-      />
-
-      {/* =========================
-          PHASE 6
-      ========================= */}
-
-      <Route
-        path="/replay-validation"
-        element={<ReplayValidationPage />}
-      />
-
-      {/* =========================
-          PHASE 7
-      ========================= */}
-
-      <Route
-        path="/live"
-        element={<LiveOperationsPage />}
-      />
-
-      {/* =========================
-          PHASE 8
-      ========================= */}
-
-      <Route
-        path="/technical-inspection"
-        element={<TechnicalInspectionPage />}
-      />
-
-      <Route
-        path="/admin"
-        element={<AdminModePage />}
-      />
-
-      <Route
-        path="/audit"
-        element={<AuditModePage />}
-      />
-
-      {/* =========================
-          PHASE 9
-      ========================= */}
-
-      <Route
-        path="/reliability"
-        element={<ReliabilityOperationsPage />}
-      />
-
-      {/* =========================
-          PHASE 10
-      ========================= */}
-
-      <Route
-        path="/pilot-proof"
-        element={<MinisterialPilotProofPage />}
-      />
-
-      {/* =========================
-          UNKNOWN ROUTES
-      ========================= */}
-
-      <Route
-        path="*"
-        element={<Navigate to="/login" replace />}
-      />
-
+      {/* Unknown routes */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
 }
