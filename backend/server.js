@@ -1047,7 +1047,9 @@ safeUse("/api", phaseRoutes, "phaseRoutes");
 // TASK 15 ROUTES - GOVERNANCE PLATFORM (MONGO + SOCKET.IO)
 // =====================================================
 
+// Authentication routes — retain the Task 15 URL and support the frontend URL.
 safeUse("/api/v2/auth", authRouteTask15, "authRoute (Task 15)");
+safeUse("/api/auth", authRouteTask15, "authRoute (Frontend Login)");
 safeUse("/api/nagarpranali", nagarpranaliComplaintRoutes, "Nagarpranali citizen complaints");
 safeUse("/api/v2/signal", signalRouteTask15, "signalRoute (Task 15)");
 safeUse("/api/v2/replay", replayRouteTask15, "replayRoute (Task 15)");
