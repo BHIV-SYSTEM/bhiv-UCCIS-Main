@@ -1,0 +1,610 @@
+/* =========================================
+   NAGARPRANALI+ WATER COMPLAINT PORTAL
+========================================= */
+
+.water-page {
+  min-height: 100vh;
+  padding: 0;
+  color: #e8f4ff;
+  background:
+    radial-gradient(circle at 10% 5%, rgba(0, 153, 204, 0.16), transparent 30%),
+    radial-gradient(
+      circle at 90% 30%,
+      rgba(0, 112, 180, 0.13),
+      transparent 30%
+    ),
+    #061522;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* HEADER */
+
+.water-header {
+  min-height: 76px;
+  padding: 15px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: rgba(5, 20, 34, 0.96);
+  border-bottom: 1px solid #173d55;
+}
+
+.water-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.water-brand-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  font-size: 25px;
+  background: linear-gradient(135deg, #087fae, #07517c);
+  box-shadow: 0 5px 18px rgba(0, 150, 220, 0.22);
+}
+
+.water-brand h2 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: 1.5px;
+  color: #f1f8ff;
+}
+
+.water-brand p {
+  margin: 5px 0 0;
+  color: #8eafc4;
+  font-size: 11px;
+}
+
+.water-back-button {
+  padding: 10px 17px;
+  color: #d9efff;
+  background: #102b40;
+  border: 1px solid #28516b;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.water-back-button:hover {
+  background: #164665;
+  border-color: #35a9d8;
+}
+
+/* HERO */
+
+.water-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 255px;
+  margin: 25px 6%;
+  padding: 42px 45px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  background: linear-gradient(115deg, #073b5b, #075e84 65%, #087ba0);
+  border: 1px solid rgba(93, 193, 232, 0.25);
+  border-radius: 18px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.water-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+
+.water-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #7de0ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.water-hero h1 {
+  margin: 0 0 12px;
+  color: #ffffff;
+  font-size: clamp(27px, 4vw, 42px);
+  font-weight: 800;
+}
+
+.water-hero p {
+  max-width: 600px;
+  margin: 0;
+  color: #d0e9f6;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.water-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 23px;
+}
+
+.water-hero-tags span {
+  padding: 8px 12px;
+  color: #e5f7ff;
+  font-size: 11px;
+  background: rgba(3, 28, 46, 0.42);
+  border: 1px solid rgba(160, 220, 246, 0.22);
+  border-radius: 20px;
+}
+
+.water-hero-illustration {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.water-drop {
+  position: relative;
+  z-index: 2;
+  font-size: 90px;
+  filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.25));
+}
+
+.water-circle {
+  position: absolute;
+  border: 1px solid rgba(190, 235, 255, 0.28);
+  border-radius: 50%;
+}
+
+.water-circle-one {
+  width: 145px;
+  height: 145px;
+}
+
+.water-circle-two {
+  width: 180px;
+  height: 180px;
+}
+
+/* SERVICE CARDS */
+
+.water-service-section {
+  margin: 35px 6%;
+}
+
+.water-service-section > h2 {
+  margin: 0 0 8px;
+  color: #eff8ff;
+  font-size: 22px;
+}
+
+.water-service-section > p {
+  margin: 0 0 20px;
+  color: #91adc0;
+  font-size: 13px;
+}
+
+.water-service-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.water-service-card {
+  min-height: 145px;
+  padding: 19px;
+  background: linear-gradient(145deg, #102c40, #0a2032);
+  border: 1px solid #1b4058;
+  border-radius: 13px;
+  transition: 0.25s ease;
+}
+
+.water-service-card:hover {
+  transform: translateY(-4px);
+  border-color: #1a9acb;
+  box-shadow: 0 9px 25px rgba(0, 125, 180, 0.12);
+}
+
+.water-service-card > span {
+  font-size: 27px;
+}
+
+.water-service-card h3 {
+  margin: 13px 0 7px;
+  color: #eaf6ff;
+  font-size: 14px;
+}
+
+.water-service-card p {
+  margin: 0;
+  color: #91adc0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* MAIN LAYOUT */
+
+.water-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
+  align-items: start;
+  gap: 20px;
+  margin: 35px 6%;
+}
+
+.water-form-card,
+.water-info-card {
+  padding: 25px;
+  background: linear-gradient(145deg, #10283b, #091d2d);
+  border: 1px solid #1c4057;
+  border-radius: 15px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+/* FORM HEADING */
+
+.water-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 25px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #1c4057;
+}
+
+.water-heading-icon {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #0b4968;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.water-section-heading h2 {
+  margin: 0;
+  color: #f0f8ff;
+  font-size: 19px;
+}
+
+.water-section-heading p {
+  margin: 6px 0 0;
+  color: #91adc0;
+  font-size: 11px;
+}
+
+/* FORM GRID */
+
+.water-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.water-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.water-full-width {
+  grid-column: 1 / -1;
+}
+
+.water-field label {
+  color: #dcecf8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.water-field label span {
+  color: #ff7777;
+}
+
+.water-field input,
+.water-field select,
+.water-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  color: #eaf5ff;
+  background: #071a29;
+  border: 1px solid #28516a;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.water-field input,
+.water-field select {
+  min-height: 43px;
+}
+
+.water-field textarea {
+  min-height: 125px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.water-field input::placeholder,
+.water-field textarea::placeholder {
+  color: #66869b;
+}
+
+.water-field select option {
+  background: #071a29;
+  color: #ffffff;
+}
+
+.water-field input:focus,
+.water-field select:focus,
+.water-field textarea:focus {
+  border-color: #24b9ed;
+  box-shadow: 0 0 0 3px rgba(36, 185, 237, 0.1);
+}
+
+/* FORM NOTE */
+
+.water-form-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 20px 0;
+  padding: 13px;
+  color: #b9d9ec;
+  background: rgba(8, 91, 130, 0.2);
+  border: 1px solid #18516e;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* SUBMIT BUTTON */
+
+.water-submit-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 20px;
+  color: #ffffff;
+  background: linear-gradient(100deg, #087eae, #079cc4);
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.water-submit-button:hover:not(:disabled) {
+  background: linear-gradient(100deg, #0797c9, #0bb9dc);
+  box-shadow: 0 7px 20px rgba(0, 160, 210, 0.2);
+  transform: translateY(-1px);
+}
+
+.water-submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* FEEDBACK */
+
+.water-feedback {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.water-success {
+  color: #a8f2d0;
+  background: rgba(19, 125, 81, 0.18);
+  border: 1px solid #258d69;
+}
+
+.water-error {
+  color: #ffb4b4;
+  background: rgba(150, 35, 35, 0.16);
+  border: 1px solid #9e4545;
+}
+
+.water-reference {
+  margin-top: 8px;
+  font-weight: 800;
+}
+
+/* INFORMATION PANEL */
+
+.water-info-icon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  background: #0c405b;
+  border-radius: 13px;
+  font-size: 24px;
+}
+
+.water-info-card h2 {
+  margin: 15px 0 23px;
+  color: #f0f8ff;
+  font-size: 19px;
+}
+
+.water-process {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+
+.water-process-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.water-process-item > span {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: #087fae;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.water-process-item h3 {
+  margin: 2px 0 6px;
+  color: #e8f4ff;
+  font-size: 12px;
+}
+
+.water-process-item p {
+  margin: 0;
+  color: #91adc0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* HELP BOX */
+
+.water-help-box {
+  margin-top: 28px;
+  padding: 15px;
+  background: rgba(180, 119, 30, 0.12);
+  border: 1px solid #765728;
+  border-radius: 9px;
+}
+
+.water-help-box strong {
+  color: #ffd58d;
+  font-size: 12px;
+}
+
+.water-help-box p {
+  margin: 8px 0 0;
+  color: #d4bd97;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* FOOTER */
+
+.water-footer {
+  margin-top: 45px;
+  padding: 22px 6%;
+  text-align: center;
+  background: #04111d;
+  border-top: 1px solid #17364a;
+}
+
+.water-footer p {
+  margin: 0 0 7px;
+  color: #bdd4e5;
+  font-size: 11px;
+}
+
+.water-footer span {
+  color: #6f91a8;
+  font-size: 10px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .water-service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .water-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .water-header {
+    padding: 13px 5%;
+  }
+
+  .water-brand h2 {
+    font-size: 14px;
+  }
+
+  .water-brand p {
+    font-size: 9px;
+  }
+
+  .water-back-button {
+    padding: 9px 11px;
+    font-size: 10px;
+  }
+
+  .water-hero {
+    margin: 18px 4%;
+    padding: 28px 22px;
+    min-height: auto;
+  }
+
+  .water-hero-illustration {
+    display: none;
+  }
+
+  .water-hero p {
+    font-size: 12px;
+  }
+
+  .water-service-section,
+  .water-main {
+    margin: 25px 4%;
+  }
+
+  .water-service-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .water-service-card {
+    padding: 14px;
+  }
+
+  .water-form-card,
+  .water-info-card {
+    padding: 18px;
+  }
+
+  .water-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .water-full-width {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .water-service-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .water-brand-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .water-back-button {
+    padding: 8px;
+  }
+}
