@@ -8,6 +8,11 @@ const router = express.Router();
 // Citizen-facing complaint submission (public)
 router.post("/garbage", controller.createGarbageComplaint);
 router.post("/road", controller.createRoadComplaint);
+router.post("/water", controller.createWaterComplaint);
+router.post("/flooding", controller.createFloodingComplaint);
+
+// Local artifact ledger lookup (staff authentication required)
+router.get("/artifacts/:artifactId", requireAuth, controller.getLocalArtifact);
 
 // Citizen complaint tracking (public)
 router.get("/track/:complaintNumber", controller.trackComplaint);

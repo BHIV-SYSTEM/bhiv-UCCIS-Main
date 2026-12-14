@@ -400,3 +400,8 @@
     font-size: 14px;
   }
 }
+
+.login-quick-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.login-quick-links .login-staff-button{margin:0;min-width:190px}
+.citizen-services{width:min(100%,760px)}
+.login-card{margin-bottom:18px}
