@@ -4,11 +4,12 @@ import { useNavigate } from "react-router-dom";
 import "./NagarpranaliFlooding.css";
 
 const API_BASE = (
-  process.env.REACT_APP_API_URL || "http://localhost:5000/api"
-).trim().replace(/\/+$/, "");
+  process.env.REACT_APP_API_URL || "http://localhost:5000"
+).trim().replace(/\/+$/, "").replace(/\/api$/, "") + "/api/nagarpranali";
 
 const initialForm = {
   citizenName: "",
+  citizenEmail: "",
   phone: "",
   category: "Road Flooding",
   ward: "",
@@ -60,7 +61,7 @@ export default function NagarpranaliFlooding() {
     try {
       setSubmitting(true);
 
-      const response = await fetch(`${API_BASE}/grievances`, {
+      const response = await fetch(`${API_BASE}/flooding`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -68,7 +69,8 @@ export default function NagarpranaliFlooding() {
         },
         body: JSON.stringify({
           citizenName: complaint.citizenName.trim(),
-          phone: complaint.phone.trim(),
+          citizenEmail: complaint.citizenEmail.trim(),
+          citizenPhone: complaint.phone.trim(),
           category: complaint.category,
           department: "Flood Control and Drainage Department",
           ward: complaint.ward.trim(),
@@ -99,6 +101,7 @@ export default function NagarpranaliFlooding() {
       }
 
       const complaintReference =
+        result.complaint?.complaintNumber ||
         result.grievanceId ||
         result.ticketId ||
         result.complaintNumber ||
@@ -118,7 +121,7 @@ export default function NagarpranaliFlooding() {
       console.error("Flooding complaint submission error:", error);
 
       setFeedback(
-        `Complaint not submitted: ${error.message}. Please check the backend POST /api/grievances endpoint.`
+        `Complaint not submitted: ${error.message}. Please check the backend POST /api/nagarpranali/flooding endpoint.`
       );
     } finally {
       setSubmitting(false);
@@ -255,6 +258,19 @@ export default function NagarpranaliFlooding() {
                   value={complaint.citizenName}
                   onChange={updateField}
                   placeholder="Enter your full name"
+                  required
+                />
+              </div>
+
+              <div className="flood-field">
+                <label htmlFor="citizenEmail">Email Address <span>*</span></label>
+                <input
+                  id="citizenEmail"
+                  name="citizenEmail"
+                  type="email"
+                  value={complaint.citizenEmail}
+                  onChange={updateField}
+                  placeholder="name@example.com"
                   required
                 />
               </div>

@@ -37,7 +37,9 @@ const ALLOWED_PRIORITIES = [
 
 const ALLOWED_CATEGORIES = [
   "Garbage collection",
-  "Road damage / pothole"
+  "Road damage / pothole",
+  "Water complaint",
+  "Flooding complaint"
 ];
 
 // =====================================================
@@ -134,10 +136,7 @@ const integrateComplaint = async (complaint) => {
       !integration.signal_id ||
       !integration.bucket_artifact_id ||
       !integration.bucket_hash ||
-      !Number.isInteger(
-        Number(integration.bucket_sequence)
-      ) ||
-      Number(integration.bucket_sequence) < 1
+      integration.bucket_verified !== true
     ) {
       throw new Error(
         "Signal or Bucket response is missing required identifiers or metadata."
@@ -196,25 +195,39 @@ const integrateComplaint = async (complaint) => {
       bucket_sequence:
         integration.bucket_sequence,
 
+      bucket_verified:
+        integration.bucket_verified,
+
       bucket_parent_hash:
         integration.bucket_parent_hash || null
     };
 
   } catch (error) {
+    const diagnostic = {
+      message: error.message,
+      bucket: error.bucketDetails || null
+    };
+
     console.error(
       "Nagarpranali UCCIS/Bucket integration error:",
-      error.message
+      JSON.stringify(diagnostic, null, 2)
     );
 
-    // Original complaint remains saved.
+    // Keep locally generated artifact identifiers on the complaint even when
+    // the external append or read-back verification fails.
     try {
+      if (error.localArtifact) {
+        complaint.trace_id = error.localArtifact.trace_id || complaint.trace_id;
+        complaint.signal_id = error.localArtifact.signal_id || complaint.signal_id;
+        complaint.bucket_artifact_id = error.localArtifact.artifact_id || complaint.bucket_artifact_id;
+        complaint.bucket_hash = error.bucketDetails?.expectedHash || complaint.bucket_hash;
+        complaint.bucket_parent_hash = error.bucketDetails?.parent_hash || complaint.bucket_parent_hash;
+      }
+
       complaint.evidence_status = "Failed";
 
       complaint.evidence_error =
-        String(
-          error.message ||
-          "Evidence integration failed."
-        ).slice(0, 1000);
+        JSON.stringify(diagnostic).slice(0, 1000);
 
       addTimelineEvent(
         complaint,
@@ -235,7 +248,12 @@ const integrateComplaint = async (complaint) => {
       success: false,
       status: "Failed",
       message:
-        "Complaint saved; UCCIS evidence integration requires retry."
+        "Complaint saved; local artifact record retained; external Bucket integration requires reconciliation.",
+      bucket_artifact_id: error.localArtifact?.artifact_id || complaint.bucket_artifact_id || null,
+      trace_id: error.localArtifact?.trace_id || complaint.trace_id || null,
+      signal_id: error.localArtifact?.signal_id || complaint.signal_id || null,
+      local_artifact_saved: Boolean(error.localArtifact),
+      diagnostic
     };
   }
 };
@@ -341,11 +359,16 @@ const createComplaint = async ({
         bucket_artifact_id:
           complaint.bucket_artifact_id,
 
+        local_artifact_saved: Boolean(complaint.bucket_artifact_id),
+
         bucket_hash:
           complaint.bucket_hash,
 
         bucket_sequence:
           complaint.bucket_sequence,
+
+        bucket_verified:
+          complaint.bucket_verified,
 
         bucket_parent_hash:
           complaint.bucket_parent_hash,
@@ -425,6 +448,50 @@ exports.createRoadComplaint = async (req, res) => {
 
     timelineNote:
       "Road damage / pothole complaint received through Nagarpranali+."
+  });
+};
+
+// =====================================================
+// CREATE WATER COMPLAINT
+// =====================================================
+exports.createWaterComplaint = async (req, res) => {
+  req.body = {
+    ...(req.body || {}),
+    citizenEmail: String(req.body?.citizenEmail || "").trim(),
+    citizenPhone: String(req.body?.citizenPhone || req.body?.phone || "").trim()
+  };
+  return createComplaint({
+    req, res,
+    category: "Water complaint",
+    department: "Water Supply and Drainage Department",
+    priority: ["Normal", "High", "Urgent"].includes(req.body.priority) ? req.body.priority : "Normal",
+    source: "Nagarpranali+ Water Complaint Portal",
+    successMessage: "Your water complaint was submitted successfully.",
+    timelineAction: "Water complaint submitted",
+    timelineNote: "Water complaint received through Nagarpranali+."
+  });
+};
+
+// =====================================================
+// CREATE FLOODING COMPLAINT
+// =====================================================
+exports.createFloodingComplaint = async (req, res) => {
+  req.body = {
+    ...(req.body || {}),
+    citizenEmail: String(req.body?.citizenEmail || "").trim(),
+    citizenPhone: String(req.body?.citizenPhone || req.body?.phone || "").trim()
+  };
+  const severity = String(req.body.severity || "Moderate");
+  const priority = severity === "Critical" ? "Urgent" : severity === "High" ? "High" : "Normal";
+  return createComplaint({
+    req, res,
+    category: "Flooding complaint",
+    department: "Flood Control and Drainage Department",
+    priority,
+    source: "Nagarpranali+ Flooding Complaint Portal",
+    successMessage: "Your flooding complaint was submitted successfully.",
+    timelineAction: "Flooding complaint submitted",
+    timelineNote: `Flooding complaint received through Nagarpranali+. Severity: ${severity}.`
   });
 };
 
@@ -700,6 +767,32 @@ exports.updateComplaint = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to update complaint."
+    });
+  }
+};
+
+
+// Retrieve the locally persisted Nagarpranali artifact record by artifact_id.
+exports.getLocalArtifact = async (req, res) => {
+  try {
+    const NagarpranaliArtifact = require("../../models/NagarpranaliArtifact");
+    const record = await NagarpranaliArtifact.findOne({
+      artifact_id: req.params.artifactId
+    }).lean();
+
+    if (!record) {
+      return res.status(404).json({
+        success: false,
+        message: "Local artifact record not found."
+      });
+    }
+
+    return res.json({ success: true, artifact: record });
+  } catch (error) {
+    console.error("Local artifact lookup failed:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve local artifact record."
     });
   }
 };

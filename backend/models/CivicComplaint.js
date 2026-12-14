@@ -55,7 +55,9 @@ const civicComplaintSchema = new mongoose.Schema(
       type: String,
       enum: [
         "Garbage collection",
-        "Road damage / pothole"
+        "Road damage / pothole",
+        "Water complaint",
+        "Flooding complaint"
       ],
       default: "Garbage collection",
       index: true
@@ -245,10 +247,11 @@ civicComplaintSchema.pre("validate", function () {
   if (!this.complaintNumber) {
     const stamp = Date.now().toString().slice(-8);
 
-    const prefix =
-      this.category === "Road damage / pothole"
-        ? "NPR-RD"
-        : "NPR-GC";
+    const prefix = {
+      "Road damage / pothole": "NPR-RD",
+      "Water complaint": "NPR-WT",
+      "Flooding complaint": "NPR-FL"
+    }[this.category] || "NPR-GC";
 
     this.complaintNumber = `${prefix}-${stamp}`;
   }
@@ -257,8 +260,11 @@ civicComplaintSchema.pre("validate", function () {
     this.assignedDepartment =
       "Roads & Infrastructure Department";
   } else if (this.category === "Garbage collection") {
-    this.assignedDepartment =
-      "Sanitation Department";
+    this.assignedDepartment = "Sanitation Department";
+  } else if (this.category === "Water complaint") {
+    this.assignedDepartment = "Water Supply and Drainage Department";
+  } else if (this.category === "Flooding complaint") {
+    this.assignedDepartment = "Flood Control and Drainage Department";
   }
 });
 

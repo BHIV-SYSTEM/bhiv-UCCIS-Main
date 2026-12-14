@@ -1,36 +1,37 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import AISDashboard from "./pages/AISDashboard";
+import MainCommandDashboard from "./components/MainCommandDashboard";
+import Login from "./components/Login";
+import NagarpranaliGarbage from "./nagarpranali/NagarpranaliGarbage";
+import NagarpranaliWater from "./nagarpranali/NagarpranaliWater";
+import NagarpranaliFlooding from "./nagarpranali/NagarpranaliFlooding";
 
-const root = ReactDOM.createRoot(
-  document.getElementById("root")
-);
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/nagarpranali" element={<NagarpranaliGarbage />} />
+      <Route path="/nagarpranali/operations" element={<NagarpranaliGarbage operationsMode />} />
+      <Route path="/nagarpranali/water" element={<NagarpranaliWater />} />
+      <Route path="/nagarpranali/flooding" element={<NagarpranaliFlooding />} />
+      <Route path="/ais" element={<AISDashboard />} />
+      <Route path="/command-center" element={<MainCommandDashboard />} />
+      <Route path="/dashboard/*" element={<MainCommandDashboard />} />
+      <Route path="/phase/*" element={<Dashboard />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
 
+const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/ais" element={<AISDashboard />} />
-
-        {/* Task 13 Phase Routes */}
-        <Route path="/phase/replay" element={<Dashboard />} />
-        <Route path="/phase/concurrency" element={<Dashboard />} />
-        <Route path="/phase/corruption" element={<Dashboard />} />
-        <Route path="/phase/lineage" element={<Dashboard />} />
-        <Route path="/phase/enforcement" element={<Dashboard />} />
-        <Route path="/phase/field" element={<Dashboard />} />
-        <Route path="/phase/stability" element={<Dashboard />} />
-        <Route path="/phase/governance" element={<Dashboard />} />
-        <Route path="/phase/failure" element={<Dashboard />} />
-        <Route path="/phase/final" element={<Dashboard />} />
-
-        {/* Fallback */}
-        <Route path="*" element={<Dashboard />} />
-      </Routes>
+      <App />
     </BrowserRouter>
   </React.StrictMode>
 );

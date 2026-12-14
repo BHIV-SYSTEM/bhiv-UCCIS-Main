@@ -1048,6 +1048,7 @@ safeUse("/api", phaseRoutes, "phaseRoutes");
 // =====================================================
 
 safeUse("/api/v2/auth", authRouteTask15, "authRoute (Task 15)");
+safeUse("/api/auth", authRouteTask15, "authRoute (Frontend Login compatibility)");
 safeUse("/api/nagarpranali", nagarpranaliComplaintRoutes, "Nagarpranali citizen complaints");
 safeUse("/api/v2/signal", signalRouteTask15, "signalRoute (Task 15)");
 safeUse("/api/v2/replay", replayRouteTask15, "replayRoute (Task 15)");
