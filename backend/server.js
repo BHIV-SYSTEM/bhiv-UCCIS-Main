@@ -30,23 +30,56 @@ const app = express();
 // MIDDLEWARE
 // =====================================================
 
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
+// =====================================================
+// PRODUCTION + LOCAL CORS CONFIGURATION
+// =====================================================
+
+// Set FRONTEND_URL in the backend environment to a comma-separated
+// list of exact frontend origins, for example:
+// FRONTEND_URL=https://nagarvikas.blackholeinfiverse.com,http://localhost:3000
+// Do not include URL paths such as /login or trailing slashes.
+const defaultAllowedOrigins = [
+    "http://localhost:3000",
+    "https://nagarvikas.blackholeinfiverse.com",
+    "http://nagarvikas.blackholeinfiverse.com",
+    "http://163.128.209.18:3010"
+];
+
+const allowedOrigins = (
+    process.env.FRONTEND_URL || defaultAllowedOrigins.join(",")
+)
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
-app.use(cors({
+const corsOptions = {
     origin(origin, callback) {
-        // Allow server-to-server requests and same-origin requests without Origin.
-        if (!origin || allowedOrigins.includes(origin)) {
+        // Requests without an Origin header include server-to-server and
+        // command-line requests. They are not browser cross-origin requests.
+        if (!origin) {
             return callback(null, true);
         }
-        return callback(new Error(`CORS blocked for origin: ${origin}`));
+
+        const normalizedOrigin = origin.trim().replace(/\/+$/, "");
+
+        if (allowedOrigins.includes(normalizedOrigin)) {
+            return callback(null, true);
+        }
+
+        console.error("[CORS BLOCKED ORIGIN]:", origin);
+
+        // Do not turn a rejected browser origin into an Express HTTP 500.
+        // The browser will enforce CORS because no allow-origin header is sent.
+        return callback(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-}));
+    allowedHeaders: ["Content-Type", "Authorization", "Accept"],
+    optionsSuccessStatus: 204
+};
+
+// Register CORS before body parsing, logging, and all route handlers.
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "17mb" })); // Task 25: raised from the default 100kb body limit for larger payloads
 app.use(express.urlencoded({ extended: true })); // Task 24: needed for form-encoded bodies
 app.use(morgan("dev")); // Task 17: request logging
