@@ -38,48 +38,84 @@ const app = express();
 // list of exact frontend origins, for example:
 // FRONTEND_URL=https://nagarvikas.blackholeinfiverse.com,http://localhost:3000
 // Do not include URL paths such as /login or trailing slashes.
+// =====================================================
+// PRODUCTION + LOCAL CORS CONFIGURATION
+// =====================================================
+
 const defaultAllowedOrigins = [
     "http://localhost:3000",
+    "http://127.0.0.1:3000",
     "https://nagarvikas.blackholeinfiverse.com",
     "http://nagarvikas.blackholeinfiverse.com",
     "http://163.128.209.18:3010"
 ];
 
-const allowedOrigins = (
-    process.env.FRONTEND_URL || defaultAllowedOrigins.join(",")
-)
+const normalizeOrigin = (value) => {
+    if (typeof value !== "string") return "";
+    return value.trim().replace(/\/+$/, "");
+};
+
+const configuredAllowedOrigins = (process.env.FRONTEND_URL || "")
     .split(",")
-    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .map(normalizeOrigin)
     .filter(Boolean);
+
+const allowedOrigins = [
+    ...new Set([
+        ...defaultAllowedOrigins,
+        ...configuredAllowedOrigins
+    ])
+];
+
+console.log("[CORS] Allowed origins:", allowedOrigins);
 
 const corsOptions = {
     origin(origin, callback) {
-        // Requests without an Origin header include server-to-server and
-        // command-line requests. They are not browser cross-origin requests.
+        // Allow requests without Origin (server-to-server, health checks).
         if (!origin) {
             return callback(null, true);
         }
 
-        const normalizedOrigin = origin.trim().replace(/\/+$/, "");
+        const requestOrigin = normalizeOrigin(origin);
 
-        if (allowedOrigins.includes(normalizedOrigin)) {
+        if (allowedOrigins.includes(requestOrigin)) {
+            console.log("[CORS ALLOWED]:", requestOrigin);
             return callback(null, true);
         }
 
-        console.error("[CORS BLOCKED ORIGIN]:", origin);
+        console.error("[CORS BLOCKED]:", requestOrigin);
 
-        // Do not turn a rejected browser origin into an Express HTTP 500.
-        // The browser will enforce CORS because no allow-origin header is sent.
+        // Reject unapproved origins without crashing Express.
         return callback(null, false);
     },
+
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "Accept"],
+
+    methods: [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS"
+    ],
+
+    allowedHeaders: [
+        "Content-Type",
+        "Authorization",
+        "Accept"
+    ],
+
     optionsSuccessStatus: 204
 };
 
-// Register CORS before body parsing, logging, and all route handlers.
+// IMPORTANT: CORS must be registered before every other middleware
+// and before all route registrations.
 app.use(cors(corsOptions));
+
+// Explicit OPTIONS handling for Express.
+app.options(/.*/, cors(corsOptions));
+
 app.use(express.json({ limit: "17mb" })); // Task 25: raised from the default 100kb body limit for larger payloads
 app.use(express.urlencoded({ extended: true })); // Task 24: needed for form-encoded bodies
 app.use(morgan("dev")); // Task 17: request logging
