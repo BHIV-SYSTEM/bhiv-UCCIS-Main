@@ -6,6 +6,7 @@ import AISDashboard from "./pages/AISDashboard";
 import MainCommandDashboard from "./components/MainCommandDashboard";
 import Login from "./components/Login";
 import NagarpranaliGarbage from "./nagarpranali/NagarpranaliGarbage";
+import NagarpranaliRoad from "./nagarpranali/NagarpranaliRoad";
 import NagarpranaliWater from "./nagarpranali/NagarpranaliWater";
 import NagarpranaliFlooding from "./nagarpranali/NagarpranaliFlooding";
 
@@ -16,6 +17,14 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/nagarpranali" element={<NagarpranaliGarbage />} />
       <Route path="/nagarpranali/operations" element={<NagarpranaliGarbage operationsMode />} />
+      <Route
+  path="/nagarpranali/road"
+  element={<NagarpranaliRoad />}
+/>
+<Route
+  path="/nagarpranali/road/operations"
+  element={<NagarpranaliRoad operationsMode />}
+/>
       <Route path="/nagarpranali/water" element={<NagarpranaliWater />} />
       <Route path="/nagarpranali/flooding" element={<NagarpranaliFlooding />} />
       <Route path="/ais" element={<AISDashboard />} />
