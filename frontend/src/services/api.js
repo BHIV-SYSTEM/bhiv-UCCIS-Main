@@ -1,14 +1,26 @@
+
 import axios from "axios";
 
 // ======================================================
 // BASE API URL
 // ======================================================
 
-const API_BASE_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:5000";
+// Supports both:
+// REACT_APP_API_URL=https://nagarvikas.blackholeinfiverse.com
+// REACT_APP_API_URL=https://nagarvikas.blackholeinfiverse.com/api
+
+const API_BASE_URL = (
+  process.env.REACT_APP_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
+
+// Prevent duplicate /api/api
+const API_ROOT = API_BASE_URL.endsWith("/api")
+  ? API_BASE_URL
+  : `${API_BASE_URL}/api`;
 
 console.log("======================================");
 console.log("UCCIS API BASE URL:", API_BASE_URL);
+console.log("UCCIS API ROOT:", API_ROOT);
 console.log("======================================");
 
 // ======================================================
@@ -17,8 +29,8 @@ console.log("======================================");
 // ======================================================
 
 const API = axios.create({
-  baseURL: `${API_BASE_URL}/api`,
-  timeout: 15000,
+  baseURL: API_ROOT,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -39,11 +51,7 @@ API.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.error(
-      "[API REQUEST ERROR]",
-      error
-    );
-
+    console.error("[API REQUEST ERROR]", error);
     return Promise.reject(error);
   }
 );
@@ -65,8 +73,7 @@ API.interceptors.response.use(
     console.error(
       "[API ERROR]",
       error.response?.status,
-      error.response?.data ||
-        error.message
+      error.response?.data || error.message
     );
 
     return Promise.reject(error);
@@ -76,14 +83,10 @@ API.interceptors.response.use(
 // ======================================================
 // TASK 4 - GET ZONES
 //
-// IMPORTANT:
-// Your backend uses:
+// Backend endpoint:
+// /zones
 //
-// https://uccis-backend.onrender.com/zones
-//
-// NOT:
-//
-// https://uccis-backend.onrender.com/api/zones
+// This endpoint is outside the /api prefix.
 // ======================================================
 
 export const getZones = async () => {
@@ -93,55 +96,24 @@ export const getZones = async () => {
       {
         timeout: 15000,
         headers: {
-          "Content-Type":
-            "application/json",
+          "Content-Type": "application/json",
         },
       }
     );
 
-    console.log(
-      "======================================"
-    );
-
-    console.log(
-      "[ZONES RAW RESPONSE]",
-      response.data
-    );
-
-    console.log(
-      "======================================"
-    );
+    console.log("[ZONES RAW RESPONSE]", response.data);
 
     const data = response.data;
-
-    // --------------------------------------------------
-    // Format 1:
-    // [ {...}, {...} ]
-    // --------------------------------------------------
 
     if (Array.isArray(data)) {
       return data;
     }
 
-    // --------------------------------------------------
-    // Format 2:
-    // { zones: [...] }
-    // --------------------------------------------------
-
-    if (
-      Array.isArray(data?.zones)
-    ) {
+    if (Array.isArray(data?.zones)) {
       return data.zones;
     }
 
-    // --------------------------------------------------
-    // Format 3:
-    // { data: [...] }
-    // --------------------------------------------------
-
-    if (
-      Array.isArray(data?.data)
-    ) {
+    if (Array.isArray(data?.data)) {
       return data.data;
     }
 
@@ -155,8 +127,7 @@ export const getZones = async () => {
     console.error(
       "[ZONES API ERROR]",
       error.response?.status,
-      error.response?.data ||
-        error.message
+      error.response?.data || error.message
     );
 
     throw error;
@@ -167,97 +138,67 @@ export const getZones = async () => {
 // TASK 4 - SEND DECISION REQUEST
 //
 // Backend endpoint:
-//
 // /action/trigger
 //
-// NOT:
-//
-// /api/action/trigger
+// This endpoint is outside the /api prefix.
 // ======================================================
 
-export const sendDecisionRequest =
-  async (request) => {
-    const zoneId = Number(
-      String(
-        request?.zone_id ??
-          request?.zoneId ??
-          request?.id ??
-          ""
-      ).replace(
-        /[^\d]/g,
+export const sendDecisionRequest = async (request) => {
+  const zoneId = Number(
+    String(
+      request?.zone_id ??
+        request?.zoneId ??
+        request?.id ??
         ""
-      )
-    );
+    ).replace(/[^\d]/g, "")
+  );
 
-    const body = {
-      zoneId: zoneId,
-      action:
-        "deploy_waste_collection",
-    };
-
-    console.log(
-      "======================================"
-    );
-
-    console.log(
-      "[ACTION TRIGGER REQUEST]",
-      body
-    );
-
-    console.log(
-      "======================================"
-    );
-
-    const response =
-      await axios.post(
-        `${API_BASE_URL}/action/trigger`,
-        body,
-        {
-          timeout: 15000,
-
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-        }
-      );
-
-    console.log(
-      "[ACTION TRIGGER RESPONSE]",
-      response.status,
-      response.data
-    );
-
-    return response;
+  const body = {
+    zoneId,
+    action: "deploy_waste_collection",
   };
+
+  console.log("[ACTION TRIGGER REQUEST]", body);
+
+  const response = await axios.post(
+    `${API_BASE_URL}/action/trigger`,
+    body,
+    {
+      timeout: 15000,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  console.log(
+    "[ACTION TRIGGER RESPONSE]",
+    response.status,
+    response.data
+  );
+
+  return response;
+};
 
 // ======================================================
 // TRIGGER EXECUTION
-//
-// Keep this export because other UCCIS components
-// may already be using triggerExecution.
+// Keep this export for existing UCCIS components.
 // ======================================================
 
-export const triggerExecution =
-  async (payload) => {
-    console.log(
-      "[TRIGGER EXECUTION]",
-      payload
-    );
+export const triggerExecution = async (payload) => {
+  console.log("[TRIGGER EXECUTION]", payload);
 
-    return axios.post(
-      `${API_BASE_URL}/action/trigger`,
-      payload,
-      {
-        timeout: 15000,
-
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-      }
-    );
-  };
+  return axios.post(
+    `${API_BASE_URL}/action/trigger`,
+    payload,
+    {
+      timeout: 15000,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+};
 
 // ======================================================
 // TASK 30 APIs
@@ -286,20 +227,14 @@ export const getRuntime = () =>
 // ======================================================
 
 export const getDashboard = () =>
+  API.get("/v2/task32/dashboard/summary");
+
+export const getReplay = (traceId) =>
   API.get(
-    "/v2/task32/dashboard/summary"
+    `/v2/task32/replay/${encodeURIComponent(traceId)}`
   );
 
-export const getReplay = (
-  traceId
-) =>
-  API.get(
-    `/v2/task32/replay/${traceId}`
-  );
-
-export const executeSignal = (
-  payload
-) =>
+export const executeSignal = (payload) =>
   API.post(
     "/v2/task32/runtime/execute-signal",
     payload
