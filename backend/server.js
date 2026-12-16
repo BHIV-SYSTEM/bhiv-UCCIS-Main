@@ -340,7 +340,7 @@ const phaseRoutes = require("./routes/phaseRoutes");
 // (merged for Task 36) now exports it alongside connectDB/connectDBTask35,
 // so it needs to be pulled in here for Task 36's own connectDB() call
 // further down to have something valid to invoke.
-const { connectDB, db, connectDBTask36 } = require("./config/db");
+const { connectDB, db, connectDBTask36, task24DB, task33DB } = require("./config/db");
 const authRouteTask15 = require("./routes/auth");
 const nagarpranaliComplaintRoutes = require("./api/nagarpranali/complaint.routes");
 const signalRouteTask15 = require("./routes/signal");
@@ -378,7 +378,7 @@ const replayRouteTask23 = require("./routes/replayRoutesTask23");
 const runtimeRoutesTask23 = require("./routes/runtimeRoutesTask23");
 
 // ---------- Task 24 ----------
-const dbTask24 = db;
+const dbTask24 = task24DB;
 
 const createSignalTable = require("./models/Signal");
 const createTelemetryTable = require("./models/Telemetry");
@@ -451,7 +451,7 @@ const replayRoutesTask32 = require("./routes/replayRoutesTask32");
 const dashboardRoutesTask32 = require("./routes/dashboardRoutesTask32");
 
 // ---------- Task 33 ----------
-const dbTask33 = db;
+const dbTask33 = task33DB;
 const runtimeRoutesTask33 = require("./routes/runtimeRoutesTask33");
 const replayRoutesTask33 = require("./routes/replayRoutesTask33");
 const healthRoutesTask33 = require("./routes/healthRoutes");
@@ -2033,7 +2033,7 @@ TASK 34 ROUTES
 
 app.use("/api/signals", signalTask34);
 app.use("/api/telemetry", telemetryTask34);
-app.use("/api/incidents", incidentTask34);
+app.use("/api/v2/task34/incidents", incidentTask34);
 app.use("/api/escalations", escalationTask34);
 app.use("/api/replay", replayTask34);
 app.use("/api/evidenceTask34", evidenceTask34);
