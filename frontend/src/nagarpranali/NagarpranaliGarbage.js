@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import "./NagarpranaliGarbage.css";
 
-const API_ROOT = (process.env.REACT_APP_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+const API_ROOT = (process.env.REACT_APP_API_URL || "http://localhost:5000").trim().replace(/\/+$/, "").replace(/\/api$/i, "");
 const API_URL = `${API_ROOT}/api/nagarpranali`;
 const STATUSES = ["Submitted", "Assigned", "In Progress", "Resolved", "Rejected"];
 

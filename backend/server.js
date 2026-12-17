@@ -421,7 +421,7 @@ const replayRouteTask25 = replayRouteTask15;
 // ---------- Task 26 ----------
 const connectDBTask26 = connectDB;
 const TelemetryModelTask26 = createTelemetryTable;
-const RuntimeLogModelTask26 = require("./models/RuntimeLog");
+const RuntimeLogModelTask26 = require("./models/RuntimeLogTask26");
 
 // ---------- Task 27 ----------
 const mysqlDB = db;

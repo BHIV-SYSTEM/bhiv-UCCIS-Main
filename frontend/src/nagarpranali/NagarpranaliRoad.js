@@ -6,7 +6,7 @@ import "./NagarpranaliRoad.css";
 
 const API_ROOT = (
   process.env.REACT_APP_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
+).trim().replace(/\/+$/, "").replace(/\/api$/i, "");
 
 const API_URL = `${API_ROOT}/api/nagarpranali`;
 
