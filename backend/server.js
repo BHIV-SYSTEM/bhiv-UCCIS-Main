@@ -216,7 +216,9 @@ app.use(async (req, res, next) => {
         req.path.startsWith("/api/command-center") ||
         req.path === "/api/system/info" ||
         req.path === "/api/system/database" ||
-        req.path === "/api/system/runtime"
+        req.path === "/api/system/runtime" ||
+        req.path === "/api/nagarpranali/road" ||
+        req.path.startsWith("/api/nagarpranali/track/")
     ) {
         return next();
     }
@@ -532,9 +534,8 @@ const connectMongo = async () => {
 // so each serverless invocation can reuse a warm connection.
 if (!process.env.VERCEL) {
     connectMongo().catch((error) => {
-        console.error("\u274c MongoDB Connection Failed");
+        console.warn("\u26a0 MongoDB unavailable; database-backed routes will be unavailable.");
         console.error(error.message);
-        process.exit(1);
     });
 }
 

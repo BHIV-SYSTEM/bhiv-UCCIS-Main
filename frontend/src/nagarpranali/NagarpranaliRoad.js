@@ -123,7 +123,12 @@ export default function NagarpranaliRoad({
         { timeout: 20000 }
       );
 
-      setReceipt(response.data?.complaint || null);
+      setReceipt(response.data?.complaint
+        ? {
+            ...response.data.complaint,
+            localOnly: Boolean(response.data.local_only)
+          }
+        : null);
       setForm(initialForm);
 
     } catch (err) {
@@ -460,6 +465,13 @@ export default function NagarpranaliRoad({
               Status: {receipt.status}
 
               <br />
+
+              {receipt.localOnly && (
+                <>
+                  Saved on this computer only; it is not synced to Atlas.
+                  <br />
+                </>
+              )}
 
               Please save your reference number.
             </div>

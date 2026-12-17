@@ -356158,5 +356158,437 @@
         ]
       }
     ]
+  },
+  {
+    "trace_id": "TANTRA_123456",
+    "timestamp": "2026-12-17T10:04:19.095Z",
+    "zones": [
+      {
+        "zone_id": 1,
+        "zone_name": "Zone 1",
+        "risk_score": 50,
+        "prediction": "MEDIUM",
+        "execution_request": {
+          "action": "MONITOR",
+          "priority": "MEDIUM"
+        },
+        "reason": "High traffic, Frequent violations",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 2,
+        "zone_name": "Zone 2",
+        "risk_score": 30,
+        "prediction": "LOW",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 3,
+        "zone_name": "Zone 3",
+        "risk_score": 80,
+        "prediction": "HIGH",
+        "execution_request": {
+          "action": "ALERT",
+          "priority": "HIGH"
+        },
+        "reason": "High traffic, Frequent violations, Low water supply, High waste, High complaints, Critical condition",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 4,
+        "zone_name": "Zone 4",
+        "risk_score": 46,
+        "prediction": "MEDIUM",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 5,
+        "zone_name": "Zone 5",
+        "risk_score": 17,
+        "prediction": "LOW",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 6,
+        "zone_name": "Zone 6",
+        "risk_score": 73,
+        "prediction": "HIGH",
+        "execution_request": {
+          "action": "MONITOR",
+          "priority": "MEDIUM"
+        },
+        "reason": "High traffic, Frequent violations, Low water supply, High complaints",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 7,
+        "zone_name": "Zone 7",
+        "risk_score": 55,
+        "prediction": "MEDIUM",
+        "execution_request": {
+          "action": "MONITOR",
+          "priority": "MEDIUM"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 8,
+        "zone_name": "Zone 8",
+        "risk_score": 13,
+        "prediction": "LOW",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      }
+    ],
+    "raw_input": [
+      {
+        "zone_id": 1,
+        "zone_name": "Zone 1",
+        "traffic": 75,
+        "violations": 6,
+        "water_supply": 80,
+        "complaints": 5,
+        "waste_level": 30,
+        "history": [
+          60,
+          65,
+          70
+        ]
+      },
+      {
+        "zone_id": 2,
+        "zone_name": "Zone 2",
+        "traffic": 40,
+        "violations": 2,
+        "water_supply": 70,
+        "complaints": 2,
+        "waste_level": 34,
+        "history": [
+          30,
+          35,
+          38
+        ]
+      },
+      {
+        "zone_id": 3,
+        "zone_name": "Zone 3",
+        "traffic": 90,
+        "violations": 8,
+        "water_supply": 40,
+        "complaints": 8,
+        "waste_level": 76,
+        "history": [
+          80,
+          85,
+          88
+        ]
+      },
+      {
+        "zone_id": 4,
+        "zone_name": "Zone 4",
+        "traffic": 55,
+        "violations": 4,
+        "water_supply": 60,
+        "complaints": 4,
+        "waste_level": 48,
+        "history": [
+          50,
+          52,
+          54
+        ]
+      },
+      {
+        "zone_id": 5,
+        "zone_name": "Zone 5",
+        "traffic": 30,
+        "violations": 1,
+        "water_supply": 85,
+        "complaints": 1,
+        "waste_level": 17,
+        "history": [
+          25,
+          28,
+          29
+        ]
+      },
+      {
+        "zone_id": 6,
+        "zone_name": "Zone 6",
+        "traffic": 85,
+        "violations": 7,
+        "water_supply": 45,
+        "complaints": 7,
+        "waste_level": 69,
+        "history": [
+          78,
+          80,
+          83
+        ]
+      },
+      {
+        "zone_id": 7,
+        "zone_name": "Zone 7",
+        "traffic": 65,
+        "violations": 5,
+        "water_supply": 55,
+        "complaints": 5,
+        "waste_level": 55,
+        "history": [
+          60,
+          62,
+          64
+        ]
+      },
+      {
+        "zone_id": 8,
+        "zone_name": "Zone 8",
+        "traffic": 20,
+        "violations": 1,
+        "water_supply": 90,
+        "complaints": 1,
+        "waste_level": 12,
+        "history": [
+          15,
+          18,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "trace_id": "TANTRA_123456",
+    "timestamp": "2026-12-17T10:04:19.316Z",
+    "zones": [
+      {
+        "zone_id": 1,
+        "zone_name": "Zone 1",
+        "risk_score": 50,
+        "prediction": "MEDIUM",
+        "execution_request": {
+          "action": "MONITOR",
+          "priority": "MEDIUM"
+        },
+        "reason": "High traffic, Frequent violations",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 2,
+        "zone_name": "Zone 2",
+        "risk_score": 30,
+        "prediction": "LOW",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 3,
+        "zone_name": "Zone 3",
+        "risk_score": 80,
+        "prediction": "HIGH",
+        "execution_request": {
+          "action": "ALERT",
+          "priority": "HIGH"
+        },
+        "reason": "High traffic, Frequent violations, Low water supply, High waste, High complaints, Critical condition",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 4,
+        "zone_name": "Zone 4",
+        "risk_score": 46,
+        "prediction": "MEDIUM",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 5,
+        "zone_name": "Zone 5",
+        "risk_score": 17,
+        "prediction": "LOW",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 6,
+        "zone_name": "Zone 6",
+        "risk_score": 73,
+        "prediction": "HIGH",
+        "execution_request": {
+          "action": "MONITOR",
+          "priority": "MEDIUM"
+        },
+        "reason": "High traffic, Frequent violations, Low water supply, High complaints",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 7,
+        "zone_name": "Zone 7",
+        "risk_score": 55,
+        "prediction": "MEDIUM",
+        "execution_request": {
+          "action": "MONITOR",
+          "priority": "MEDIUM"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      },
+      {
+        "zone_id": 8,
+        "zone_name": "Zone 8",
+        "risk_score": 13,
+        "prediction": "LOW",
+        "execution_request": {
+          "action": "NONE",
+          "priority": "LOW"
+        },
+        "reason": "",
+        "trace_id": "TANTRA_123456"
+      }
+    ],
+    "raw_input": [
+      {
+        "zone_id": 1,
+        "zone_name": "Zone 1",
+        "traffic": 75,
+        "violations": 6,
+        "water_supply": 80,
+        "complaints": 5,
+        "waste_level": 30,
+        "history": [
+          60,
+          65,
+          70
+        ]
+      },
+      {
+        "zone_id": 2,
+        "zone_name": "Zone 2",
+        "traffic": 40,
+        "violations": 2,
+        "water_supply": 70,
+        "complaints": 2,
+        "waste_level": 34,
+        "history": [
+          30,
+          35,
+          38
+        ]
+      },
+      {
+        "zone_id": 3,
+        "zone_name": "Zone 3",
+        "traffic": 90,
+        "violations": 8,
+        "water_supply": 40,
+        "complaints": 8,
+        "waste_level": 76,
+        "history": [
+          80,
+          85,
+          88
+        ]
+      },
+      {
+        "zone_id": 4,
+        "zone_name": "Zone 4",
+        "traffic": 55,
+        "violations": 4,
+        "water_supply": 60,
+        "complaints": 4,
+        "waste_level": 48,
+        "history": [
+          50,
+          52,
+          54
+        ]
+      },
+      {
+        "zone_id": 5,
+        "zone_name": "Zone 5",
+        "traffic": 30,
+        "violations": 1,
+        "water_supply": 85,
+        "complaints": 1,
+        "waste_level": 17,
+        "history": [
+          25,
+          28,
+          29
+        ]
+      },
+      {
+        "zone_id": 6,
+        "zone_name": "Zone 6",
+        "traffic": 85,
+        "violations": 7,
+        "water_supply": 45,
+        "complaints": 7,
+        "waste_level": 69,
+        "history": [
+          78,
+          80,
+          83
+        ]
+      },
+      {
+        "zone_id": 7,
+        "zone_name": "Zone 7",
+        "traffic": 65,
+        "violations": 5,
+        "water_supply": 55,
+        "complaints": 5,
+        "waste_level": 55,
+        "history": [
+          60,
+          62,
+          64
+        ]
+      },
+      {
+        "zone_id": 8,
+        "zone_name": "Zone 8",
+        "traffic": 20,
+        "violations": 1,
+        "water_supply": 90,
+        "complaints": 1,
+        "waste_level": 12,
+        "history": [
+          15,
+          18,
+          19
+        ]
+      }
+    ]
   }
 ]
