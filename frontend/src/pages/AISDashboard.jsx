@@ -1,6 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState
+} from 'react';
+
 import { Link } from 'react-router-dom';
-import { getAISData, getAISStats } from '../services/aisApi';
+
+import {
+  getAISData,
+  getAISStats
+} from '../services/aisApi';
+
 import './AISDashboard.css';
 
 const EMPTY_STATS = {
@@ -11,6 +23,11 @@ const EMPTY_STATS = {
   lastTimestamp: null,
   vesselTypes: {}
 };
+
+function formatNumber(value, decimals = 2) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(decimals) : '—';
+}
 
 function AISDashboard() {
   const [stats, setStats] = useState(EMPTY_STATS);
@@ -30,13 +47,20 @@ function AISDashboard() {
         getAISData({ limit: 200 })
       ]);
 
-      setStats(statsResponse.stats || EMPTY_STATS);
-      setRows(dataResponse.data || []);
+      setStats(statsResponse?.stats || EMPTY_STATS);
+
+      setRows(
+        Array.isArray(dataResponse?.data)
+          ? dataResponse.data
+          : []
+      );
     } catch (err) {
       console.error('AIS dashboard error:', err);
+
       setError(
         err.response?.data?.message ||
-        'Unable to connect to the UCCIS backend. Make sure the backend is running on port 5000.'
+        err.message ||
+        'Unable to load AIS data. Please check the backend API connection.'
       );
     } finally {
       setLoading(false);
@@ -51,31 +75,53 @@ function AISDashboard() {
     const term = search.trim().toLowerCase();
 
     return rows.filter((row) => {
-      const matchesSearch = !term ||
-        String(row.MMSI).toLowerCase().includes(term) ||
-        String(row.BaseDateTime).toLowerCase().includes(term);
+      const matchesSearch =
+        !term ||
+        String(row.MMSI || '').toLowerCase().includes(term) ||
+        String(row.BaseDateTime || '').toLowerCase().includes(term);
 
-      const matchesType = !vesselType || String(row.VesselType) === vesselType;
+      const matchesType =
+        !vesselType ||
+        String(row.VesselType ?? '') === vesselType;
 
       return matchesSearch && matchesType;
     });
   }, [rows, search, vesselType]);
 
-  const vesselTypeOptions = Object.keys(stats.vesselTypes || {}).sort(
-    (a, b) => Number(a) - Number(b)
-  );
+  const vesselTypeOptions = useMemo(() => {
+    return Object.keys(stats.vesselTypes || {}).sort(
+      (a, b) => Number(a) - Number(b)
+    );
+  }, [stats.vesselTypes]);
 
   return (
     <div className="ais-dashboard">
+
       <header className="ais-header">
         <div>
-          <div className="ais-eyebrow">UCCIS • LIVE DATA SOURCE</div>
+          <div className="ais-eyebrow">
+            UCCIS • LIVE DATA SOURCE
+          </div>
+
           <h1>AIS Intelligence Dashboard</h1>
-          <p>Automatic Identification System records connected directly to the UCCIS backend.</p>
+
+          <p>
+            Automatic Identification System records
+            connected directly to the UCCIS backend.
+          </p>
         </div>
+
         <div className="ais-header-actions">
-          <Link className="ais-back" to="/">← UCCIS Dashboard</Link>
-          <button className="ais-refresh" onClick={load} disabled={loading}>
+          <Link className="ais-back" to="/">
+            ← UCCIS Dashboard
+          </Link>
+
+          <button
+            className="ais-refresh"
+            onClick={load}
+            disabled={loading}
+            type="button"
+          >
             {loading ? 'Loading…' : '↻ Refresh'}
           </button>
         </div>
@@ -83,57 +129,96 @@ function AISDashboard() {
 
       {error && (
         <div className="ais-error">
-          <strong>Backend connection error</strong>
+          <strong>AIS connection error</strong>
           <span>{error}</span>
         </div>
       )}
 
       <main className="ais-content">
+
         <section className="ais-kpis">
+
           <div className="ais-card">
             <span>Total AIS Records</span>
-            <strong>{stats.totalRecords.toLocaleString()}</strong>
+            <strong>
+              {Number(stats.totalRecords || 0).toLocaleString()}
+            </strong>
           </div>
+
           <div className="ais-card">
             <span>Unique Vessels</span>
-            <strong>{stats.uniqueVessels.toLocaleString()}</strong>
+            <strong>
+              {Number(stats.uniqueVessels || 0).toLocaleString()}
+            </strong>
           </div>
+
           <div className="ais-card">
             <span>Average SOG</span>
-            <strong>{stats.averageSOG} <small>knots</small></strong>
+            <strong>
+              {formatNumber(stats.averageSOG)}
+              {' '}
+              <small>knots</small>
+            </strong>
           </div>
+
           <div className="ais-card">
             <span>Vessel Types</span>
             <strong>{vesselTypeOptions.length}</strong>
           </div>
+
         </section>
 
         <section className="ais-panel">
+
           <div className="ais-panel-heading">
             <div>
               <h2>AIS Data Explorer</h2>
-              <p>Data is served by Express from <code>backend/data/AIS_file.csv</code>.</p>
+
+              <p>
+                Data is served by Express from
+                {' '}
+                <code>backend/data/AIS_file.csv</code>.
+              </p>
             </div>
-            <span className="ais-source">CSV → Express API → React</span>
+
+            <span className="ais-source">
+              CSV → Express API → React
+            </span>
           </div>
 
           <div className="ais-filters">
+
             <input
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search MMSI or timestamp…"
+              aria-label="Search MMSI or timestamp"
             />
-            <select value={vesselType} onChange={(e) => setVesselType(e.target.value)}>
+
+            <select
+              value={vesselType}
+              onChange={(e) => setVesselType(e.target.value)}
+              aria-label="Filter by vessel type"
+            >
               <option value="">All vessel types</option>
+
               {vesselTypeOptions.map((type) => (
-                <option key={type} value={type}>Type {type}</option>
+                <option key={type} value={type}>
+                  Type {type}
+                </option>
               ))}
             </select>
-            <span className="ais-result-count">Showing {filteredRows.length} loaded records</span>
+
+            <span className="ais-result-count">
+              Showing {filteredRows.length} of {rows.length} loaded records
+            </span>
+
           </div>
 
           <div className="ais-table-wrap">
-            <table>
+
+            <table className="ais-table">
               <thead>
                 <tr>
                   <th>MMSI</th>
@@ -144,26 +229,57 @@ function AISDashboard() {
                   <th>Vessel Type</th>
                 </tr>
               </thead>
+
               <tbody>
                 {filteredRows.map((row, index) => (
-                  <tr key={`${row.MMSI}-${row.BaseDateTime}-${index}`}>
-                    <td className="ais-mono" style={{ color: "#000000" }}>
-  {row.MMSI}
-</td>
-                    <td style={{ color: "#000000" }}>{row.BaseDateTime}</td>
-                    <td style={{ color: "#000000" }}>{Number(row.LAT).toFixed(5)}</td>
-                    <td style={{ color: "#000000" }}>{Number(row.LON).toFixed(5)}</td>
-                    <td style={{ color: "#000000" }}>{Number(row.SOG).toFixed(1)} kn</td>
-                    <td style={{ color: "#000000" }}><span className="ais-type">{row.VesselType}</span></td>
+                  <tr
+                    key={`${row.MMSI}-${row.BaseDateTime}-${index}`}
+                  >
+                    <td className="ais-mono">
+                      {row.MMSI || '—'}
+                    </td>
+
+                    <td className="ais-datetime">
+                      {row.BaseDateTime || '—'}
+                    </td>
+
+                    <td>
+                      {formatNumber(row.LAT, 5)}
+                    </td>
+
+                    <td>
+                      {formatNumber(row.LON, 5)}
+                    </td>
+
+                    <td>
+                      {formatNumber(row.SOG, 1)} kn
+                    </td>
+
+                    <td>
+                      <span className="ais-type">
+                        {row.VesselType ?? '—'}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!loading && !filteredRows.length && (
-              <div className="ais-empty">No AIS records match your filters.</div>
+
+            {loading && (
+              <div className="ais-empty">
+                Loading AIS records...
+              </div>
             )}
+
+            {!loading && !filteredRows.length && (
+              <div className="ais-empty">
+                No AIS records match your filters.
+              </div>
+            )}
+
           </div>
         </section>
+
       </main>
     </div>
   );
