@@ -55,8 +55,6 @@ export default function Login() {
 
   // ====================================================
   // HANDLE LOGIN
-  // Expected backend URL:
-  // /api/v2/auth/login
   // ====================================================
 
   async function handleLogin(event) {
@@ -76,28 +74,39 @@ export default function Login() {
     try {
       console.log("[LOGIN] Sending authentication request...");
 
+      // ------------------------------------------------
+      // STEP 1: AUTHENTICATE USER
+      // ------------------------------------------------
+
       const response = await API.post("/v2/auth/login", {
         email: email.trim(),
         password,
       });
 
-      console.log("[LOGIN RESPONSE]", response.data);
-
       const data = response.data || {};
+
+      console.log("[LOGIN] Authentication response:", {
+        success: data.success,
+        message: data.message,
+        user: data.user,
+        tokenReceived: Boolean(data.token || data.accessToken),
+      });
 
       const token = data.token || data.accessToken;
 
-      if (!token) {
+      if (!data.success || !token) {
         throw new Error(
           data.message ||
-            "The server did not return a login token."
+            "The server did not return a valid login token."
         );
       }
 
-      // Save authentication token
+      // ------------------------------------------------
+      // STEP 2: SAVE TOKEN
+      // ------------------------------------------------
+
       localStorage.setItem("token", token);
 
-      // Save user information when returned
       if (data.user) {
         localStorage.setItem(
           "user",
@@ -105,31 +114,88 @@ export default function Login() {
         );
       }
 
-      console.log("[LOGIN] Authentication successful.");
+      console.log("[LOGIN] Token saved successfully.");
 
-      // Navigate to command center
+      // ------------------------------------------------
+      // STEP 3: VERIFY AUTHENTICATED USER
+      //
+      // Requires the API request interceptor to attach:
+      // Authorization: Bearer <token>
+      // ------------------------------------------------
+
+      console.log("[LOGIN] Verifying authentication...");
+
+      const userResponse = await API.get("/v2/auth/me");
+
+      const currentUserData = userResponse.data || {};
+
+      if (currentUserData.success === false) {
+        throw new Error(
+          currentUserData.message ||
+            "Authentication verification failed."
+        );
+      }
+
+      const currentUser =
+        currentUserData.user ||
+        currentUserData.data?.user ||
+        currentUserData.data ||
+        data.user;
+
+      if (currentUser) {
+        localStorage.setItem(
+          "user",
+          JSON.stringify(currentUser)
+        );
+      }
+
+      console.log("[LOGIN] Authentication verified.");
+
+      // ------------------------------------------------
+      // STEP 4: NAVIGATE TO COMMAND CENTER
+      // ------------------------------------------------
+
       navigate("/command-center", {
         replace: true,
       });
 
     } catch (err) {
-      console.error("[LOGIN ERROR]", err);
+      console.error("[LOGIN ERROR]", {
+        status: err.response?.status,
+        message: err.response?.data?.message || err.message,
+      });
 
       const status = err.response?.status;
 
-      setError(
-        status === 401
-          ? "Invalid email address or password."
-          : status === 403
-          ? "You are not authorized to access this system."
-          : status === 404
-          ? "Login endpoint not found. Please check the backend API route."
-          : status === 429
-          ? "Too many login attempts. Please wait before trying again."
-          : err.response?.data?.message ||
+      // Clear invalid or unverified login session.
+      localStorage.removeItem("token");
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("user");
+
+      if (status === 401) {
+        setError(
+          "Login was accepted, but token verification failed. Please check the backend JWT verification configuration."
+        );
+      } else if (status === 403) {
+        setError(
+          "You are not authorized to access this system."
+        );
+      } else if (status === 404) {
+        setError(
+          "Authentication endpoint not found. Please check the backend API routes."
+        );
+      } else if (status === 429) {
+        setError(
+          "Too many login attempts. Please wait before trying again."
+        );
+      } else {
+        setError(
+          err.response?.data?.message ||
             err.message ||
             "Unable to sign in. Check the backend connection."
-      );
+        );
+      }
 
     } finally {
       inFlight.current = false;
@@ -243,7 +309,7 @@ export default function Login() {
             type="submit"
             disabled={loading}
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Verifying..." : "Sign In"}
           </button>
 
         </form>
