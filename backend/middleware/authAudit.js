@@ -47,10 +47,13 @@ function recordAuthAuditEvent({
 }
 
 function getAuditEvents() {
-  return [...auditEvents];
+  return auditEvents.map((e) => Object.freeze({ ...e }));
 }
 
 function clearAuditEventsForTest() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("clearAuditEventsForTest is disabled in production");
+  }
   auditEvents.length = 0;
 }
 
@@ -58,4 +61,5 @@ module.exports = {
   recordAuthAuditEvent,
   getAuditEvents,
   clearAuditEventsForTest,
+  MAX_IN_MEMORY_EVENTS,
 };

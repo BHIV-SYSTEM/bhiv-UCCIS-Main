@@ -1,6 +1,7 @@
 
 const CivicComplaint = require("../../models/CivicComplaint");
 const { recordAuthAuditEvent } = require("../../middleware/authAudit");
+const { isWildcardAuthorized } = require("../../middleware/authMiddleware");
 
 const {
   createComplaintArtifact
@@ -51,6 +52,53 @@ const isStaff = (req) =>
   STAFF_ROLES.includes(
     String(req.user?.role || "").toLowerCase()
   );
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const getAllowedJurisdictions = (req) => {
+  if (isWildcardAuthorized(req.user)) {
+    return { unrestricted: true, scope: [] };
+  }
+  const raw = Array.isArray(req.user?.jurisdictionScope) ? req.user.jurisdictionScope : [];
+  const scope = raw.filter((j) => j && j !== "*");
+  return { unrestricted: false, scope };
+};
+
+const denyJurisdiction = (req, res, targetWard = null) => {
+  recordAuthAuditEvent({
+    eventType: "authz.denied.jurisdiction",
+    actorId: req.user?.id || null,
+    actorRole: req.user?.role || null,
+    tenantId: req.user?.tenantId || null,
+    jurisdictionId: targetWard || null,
+    action: req.method,
+    resource: String(req.originalUrl || req.url || "").split("?")[0],
+    outcome: "denied",
+    reasonCode: "jurisdiction_denied",
+    correlationId: req.user?.correlationId || null,
+  });
+  return res.status(403).json({
+    success: false,
+    code: "jurisdiction_denied",
+    message: "Access denied for this jurisdiction."
+  });
+};
+
+const enforceJurisdictionAccess = (req, res, targetWard) => {
+  const { unrestricted, scope } = getAllowedJurisdictions(req);
+  if (unrestricted) return true;
+  if (scope.length === 0) {
+    denyJurisdiction(req, res, targetWard);
+    return false;
+  }
+  const normalizedScope = scope.map((j) => j.toLowerCase());
+  const wardValue = String(targetWard || "").trim().toLowerCase();
+  if (!wardValue || !normalizedScope.includes(wardValue)) {
+    denyJurisdiction(req, res, targetWard);
+    return false;
+  }
+  return true;
+};
 
 const validateCitizenDetails = (data) => {
   const {
@@ -519,11 +567,14 @@ exports.listComplaints = async (req, res) => {
 
     const filter = {};
 
-    const jurisdictionScope = Array.isArray(req.user?.jurisdictionScope)
-      ? req.user.jurisdictionScope
-      : [];
-    if (jurisdictionScope.length > 0 && !jurisdictionScope.includes("*")) {
-      filter.ward = { $in: jurisdictionScope };
+    const { unrestricted, scope } = getAllowedJurisdictions(req);
+    if (!unrestricted) {
+      if (scope.length === 0) {
+        return denyJurisdiction(req, res);
+      }
+      filter.ward = {
+        $in: scope.map((w) => new RegExp(`^${escapeRegex(w)}$`, "i"))
+      };
     }
 
     if (
@@ -736,31 +787,8 @@ exports.updateComplaint = async (req, res) => {
       });
     }
 
-    const jurisdictionScope = Array.isArray(req.user?.jurisdictionScope)
-      ? req.user.jurisdictionScope
-      : [];
-    if (jurisdictionScope.length > 0 && !jurisdictionScope.includes("*")) {
-      const normalizedScope = jurisdictionScope.map((j) => j.toLowerCase());
-      const complaintWard = String(complaint.ward || "").trim().toLowerCase();
-      if (!complaintWard || !normalizedScope.includes(complaintWard)) {
-        recordAuthAuditEvent({
-          eventType: "authz.denied.jurisdiction",
-          actorId: req.user?.id || null,
-          actorRole: req.user?.role || null,
-          tenantId: req.user?.tenantId || null,
-          jurisdictionId: complaint.ward || null,
-          action: req.method,
-          resource: req.originalUrl || req.url,
-          outcome: "denied",
-          reasonCode: "jurisdiction_denied",
-          correlationId: req.user?.correlationId || null,
-        });
-        return res.status(403).json({
-          success: false,
-          code: "jurisdiction_denied",
-          message: "Access denied for this jurisdiction."
-        });
-      }
+    if (!enforceJurisdictionAccess(req, res, complaint.ward)) {
+      return;
     }
 
     Object.assign(complaint, updates);
@@ -810,6 +838,14 @@ exports.updateComplaint = async (req, res) => {
 // Retrieve the locally persisted Nagarpranali artifact record by artifact_id.
 exports.getLocalArtifact = async (req, res) => {
   try {
+    if (!isStaff(req)) {
+      return res.status(403).json({
+        success: false,
+        code: "insufficient_permission",
+        message: "Staff access required."
+      });
+    }
+
     const NagarpranaliArtifact = require("../../models/NagarpranaliArtifact");
     const record = await NagarpranaliArtifact.findOne({
       artifact_id: req.params.artifactId
@@ -820,6 +856,18 @@ exports.getLocalArtifact = async (req, res) => {
         success: false,
         message: "Local artifact record not found."
       });
+    }
+
+    let targetWard = record.ward || (record.payload && record.payload.ward) || "";
+    if (!targetWard && record.complaint_id) {
+      const parentComplaint = await CivicComplaint.findById(record.complaint_id)
+        .select("ward")
+        .lean();
+      targetWard = parentComplaint ? parentComplaint.ward : "";
+    }
+
+    if (!enforceJurisdictionAccess(req, res, targetWard)) {
+      return;
     }
 
     return res.json({ success: true, artifact: record });

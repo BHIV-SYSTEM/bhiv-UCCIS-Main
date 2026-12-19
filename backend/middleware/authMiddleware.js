@@ -1,18 +1,53 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const { recordAuthAuditEvent } = require("./authAudit");
+
+const WILDCARD_ROLES = new Set(["admin", "super_admin"]);
+const PASSWORD_CHANGE_EXEMPT_ROUTES = new Set([
+  "POST /api/v2/auth/password",
+  "POST /api/auth/password",
+  "POST /auth/password",
+  "GET /api/v2/auth/me",
+  "GET /api/auth/me",
+  "GET /auth/me",
+]);
 
 function normalizeScopeList(raw) {
   if (!Array.isArray(raw)) return [];
   return raw.map((item) => String(item).trim()).filter(Boolean);
 }
 
+function sanitizeCorrelationId(raw) {
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (/^[A-Za-z0-9._-]{1,64}$/.test(trimmed)) {
+      return trimmed;
+    }
+  }
+  return crypto.randomUUID();
+}
+
+function isWildcardAuthorized(user) {
+  const role = String(user?.role || "").toLowerCase();
+  const scope = Array.isArray(user?.jurisdictionScope) ? user.jurisdictionScope : [];
+  return WILDCARD_ROLES.has(role) && scope.includes("*");
+}
+
+function isPasswordChangeExempt(method, originalUrl) {
+  const pathOnly = String(originalUrl || "").split("?")[0];
+  const key = `${String(method || "GET").toUpperCase()} ${pathOnly}`;
+  return PASSWORD_CHANGE_EXEMPT_ROUTES.has(key);
+}
+
 /**
- * Verify Bearer JWT server-side (signature, expiration, and optional issuer/audience).
+ * Verify Bearer JWT server-side (signature, algorithm, expiration, and issuer/audience).
  * Never trust client-supplied role headers or unverified tenant/jurisdiction claims.
  */
 exports.requireAuth = (req, res, next) => {
-  const correlationId = req.headers["x-request-id"] || req.headers["x-correlation-id"] || null;
-  const resource = req.originalUrl || req.url;
+  const correlationId = sanitizeCorrelationId(
+    req.headers["x-request-id"] || req.headers["x-correlation-id"]
+  );
+  const resource = String(req.originalUrl || req.url || "").split("?")[0];
 
   try {
     const authorization = req.headers.authorization || "";
@@ -34,8 +69,12 @@ exports.requireAuth = (req, res, next) => {
       });
     }
 
-    if (!process.env.JWT_SECRET) {
-      console.error("JWT_SECRET is not configured");
+    const publicKey = process.env.JWT_PUBLIC_KEY;
+    const secret = process.env.JWT_SECRET;
+    const verificationKey = publicKey || secret;
+
+    if (!verificationKey) {
+      console.error("JWT_SECRET / JWT_PUBLIC_KEY is not configured");
       return res.status(500).json({
         success: false,
         code: "auth_not_configured",
@@ -43,11 +82,26 @@ exports.requireAuth = (req, res, next) => {
       });
     }
 
-    const verifyOptions = {};
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.REQUIRE_JWT_ISSUER_AUDIENCE === "true" &&
+      (!process.env.JWT_ISSUER || !process.env.JWT_AUDIENCE)
+    ) {
+      console.error("JWT_ISSUER and JWT_AUDIENCE are required in production");
+      return res.status(500).json({
+        success: false,
+        code: "auth_not_configured",
+        message: "Authentication issuer/audience is not configured",
+      });
+    }
+
+    const verifyOptions = {
+      algorithms: publicKey ? ["RS256", "ES256"] : ["HS256"],
+    };
     if (process.env.JWT_ISSUER) verifyOptions.issuer = process.env.JWT_ISSUER;
     if (process.env.JWT_AUDIENCE) verifyOptions.audience = process.env.JWT_AUDIENCE;
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET, verifyOptions);
+    const decoded = jwt.verify(token, verificationKey, verifyOptions);
 
     if (!decoded.sub || !decoded.role) {
       recordAuthAuditEvent({
@@ -65,10 +119,31 @@ exports.requireAuth = (req, res, next) => {
       });
     }
 
-    // Validate requested X-Tenant-Id against token memberships if present
+    // Validate requested X-Tenant-Id against token memberships (fail-closed if tenants array is present or required)
     const requestedTenant = req.headers["x-tenant-id"] ? String(req.headers["x-tenant-id"]).trim() : null;
+    const hasTenantsClaim = Array.isArray(decoded.tenants);
     const tokenTenants = normalizeScopeList(decoded.tenants);
-    if (requestedTenant && tokenTenants.length > 0 && !tokenTenants.includes(requestedTenant)) {
+
+    if (process.env.REQUIRE_TENANT_MEMBERSHIP === "true" && (!requestedTenant || !hasTenantsClaim)) {
+      recordAuthAuditEvent({
+        eventType: "authz.denied.tenant",
+        actorId: decoded.sub,
+        actorRole: decoded.role,
+        tenantId: requestedTenant,
+        action: req.method,
+        resource,
+        outcome: "denied",
+        reasonCode: "not_a_member",
+        correlationId,
+      });
+      return res.status(403).json({
+        success: false,
+        code: "not_a_member",
+        message: "Tenant membership is required",
+      });
+    }
+
+    if (requestedTenant && hasTenantsClaim && !tokenTenants.includes(requestedTenant)) {
       recordAuthAuditEvent({
         eventType: "authz.denied.tenant",
         actorId: decoded.sub,
@@ -91,7 +166,7 @@ exports.requireAuth = (req, res, next) => {
       decoded.jurisdiction_ids || (decoded.jurisdiction_id ? [decoded.jurisdiction_id] : [])
     );
 
-    if (decoded.must_change_password === true && !resource.includes("/auth/password") && !resource.includes("/auth/me")) {
+    if (decoded.must_change_password === true && !isPasswordChangeExempt(req.method, req.originalUrl || req.url)) {
       recordAuthAuditEvent({
         eventType: "authz.denied.password_change_required",
         actorId: decoded.sub,
@@ -111,12 +186,25 @@ exports.requireAuth = (req, res, next) => {
     }
 
     req.user = {
-      id: decoded.sub,
+      id: String(decoded.sub),
       role: String(decoded.role),
       tenantId: requestedTenant || (decoded.tenant_id ? String(decoded.tenant_id) : null),
       jurisdictionScope,
       correlationId,
     };
+
+    if (process.env.AUTH_AUDIT_LOG_SUCCESS === "true") {
+      recordAuthAuditEvent({
+        eventType: "auth.token.verified",
+        actorId: req.user.id,
+        actorRole: req.user.role,
+        tenantId: req.user.tenantId,
+        action: req.method,
+        resource,
+        outcome: "allowed",
+        correlationId,
+      });
+    }
 
     next();
   } catch (error) {
@@ -151,7 +239,7 @@ exports.allowRoles = (...roles) => (req, res, next) => {
       actorRole: req.user?.role || null,
       tenantId: req.user?.tenantId || null,
       action: req.method,
-      resource: req.originalUrl || req.url,
+      resource: String(req.originalUrl || req.url || "").split("?")[0],
       outcome: "denied",
       reasonCode: "insufficient_permission",
       correlationId: req.user?.correlationId || null,
@@ -168,32 +256,32 @@ exports.allowRoles = (...roles) => (req, res, next) => {
 };
 
 /**
- * Enforce jurisdiction boundary server-side using req.user.jurisdictionScope from validated JWT.
+ * Fail-closed jurisdiction boundary enforcement using req.user.jurisdictionScope from validated JWT.
+ * Empty scope or unresolved target jurisdiction is denied unless user is an explicit wildcard admin.
  */
 exports.requireJurisdiction = (resolveTargetJurisdiction) => async (req, res, next) => {
   try {
+    if (isWildcardAuthorized(req.user)) {
+      return next();
+    }
+
     const scope = Array.isArray(req.user?.jurisdictionScope) ? req.user.jurisdictionScope : [];
-    if (scope.includes("*")) {
-      return next();
-    }
-
     const targetJurisdiction = await Promise.resolve(resolveTargetJurisdiction(req));
-    if (!targetJurisdiction) {
-      return next();
-    }
 
-    const normalizedScope = scope.map((j) => j.toLowerCase());
-    const normalizedTarget = String(targetJurisdiction).trim().toLowerCase();
+    const normalizedScope = scope
+      .filter((j) => j !== "*")
+      .map((j) => j.toLowerCase());
+    const normalizedTarget = targetJurisdiction ? String(targetJurisdiction).trim().toLowerCase() : "";
 
-    if (!normalizedScope.includes(normalizedTarget)) {
+    if (normalizedScope.length === 0 || !normalizedTarget || !normalizedScope.includes(normalizedTarget)) {
       recordAuthAuditEvent({
         eventType: "authz.denied.jurisdiction",
         actorId: req.user?.id || null,
         actorRole: req.user?.role || null,
         tenantId: req.user?.tenantId || null,
-        jurisdictionId: targetJurisdiction,
+        jurisdictionId: targetJurisdiction || null,
         action: req.method,
-        resource: req.originalUrl || req.url,
+        resource: String(req.originalUrl || req.url || "").split("?")[0],
         outcome: "denied",
         reasonCode: "jurisdiction_denied",
         correlationId: req.user?.correlationId || null,
@@ -211,3 +299,5 @@ exports.requireJurisdiction = (resolveTargetJurisdiction) => async (req, res, ne
     return next(err);
   }
 };
+
+exports.isWildcardAuthorized = isWildcardAuthorized;
