@@ -5,7 +5,7 @@ import axios from "axios";
 // BASE API URL
 // ======================================================
 
-// Supports both:
+// Supports:
 // REACT_APP_API_URL=https://nagarvikas.blackholeinfiverse.com
 // REACT_APP_API_URL=https://nagarvikas.blackholeinfiverse.com/api
 
@@ -24,6 +24,19 @@ console.log("UCCIS API ROOT:", API_ROOT);
 console.log("======================================");
 
 // ======================================================
+// TOKEN MANAGEMENT
+// ======================================================
+
+const getAuthToken = () => {
+  return (
+    localStorage.getItem("token") ||
+    localStorage.getItem("accessToken") ||
+    localStorage.getItem("authToken") ||
+    null
+  );
+};
+
+// ======================================================
 // API INSTANCE
 // Used for /api/* routes
 // ======================================================
@@ -34,18 +47,33 @@ const API = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 // ======================================================
 // REQUEST INTERCEPTOR
+// Attach JWT Bearer token to protected requests
 // ======================================================
 
 API.interceptors.request.use(
   (config) => {
+    const token = getAuthToken();
+
+    config.headers = config.headers || {};
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
     console.log(
       `[API REQUEST] ${config.method?.toUpperCase()} ${
         config.baseURL
       }${config.url}`
+    );
+
+    console.log(
+      "[API AUTH] Bearer token attached:",
+      Boolean(token)
     );
 
     return config;
@@ -81,25 +109,46 @@ API.interceptors.response.use(
 );
 
 // ======================================================
+// PUBLIC AXIOS INSTANCE
+// Used for endpoints outside /api
+// ======================================================
+
+const PUBLIC_API = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 15000,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Attach token here too when an endpoint requires authentication.
+PUBLIC_API.interceptors.request.use(
+  (config) => {
+    const token = getAuthToken();
+
+    config.headers = config.headers || {};
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// ======================================================
 // TASK 4 - GET ZONES
 //
 // Backend endpoint:
 // /zones
 //
-// This endpoint is outside the /api prefix.
+// Outside the /api prefix.
 // ======================================================
 
 export const getZones = async () => {
   try {
-    const response = await axios.get(
-      `${API_BASE_URL}/zones`,
-      {
-        timeout: 15000,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    const response = await PUBLIC_API.get("/zones");
 
     console.log("[ZONES RAW RESPONSE]", response.data);
 
@@ -140,7 +189,7 @@ export const getZones = async () => {
 // Backend endpoint:
 // /action/trigger
 //
-// This endpoint is outside the /api prefix.
+// Outside the /api prefix.
 // ======================================================
 
 export const sendDecisionRequest = async (request) => {
@@ -160,15 +209,9 @@ export const sendDecisionRequest = async (request) => {
 
   console.log("[ACTION TRIGGER REQUEST]", body);
 
-  const response = await axios.post(
-    `${API_BASE_URL}/action/trigger`,
-    body,
-    {
-      timeout: 15000,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
+  const response = await PUBLIC_API.post(
+    "/action/trigger",
+    body
   );
 
   console.log(
@@ -182,21 +225,15 @@ export const sendDecisionRequest = async (request) => {
 
 // ======================================================
 // TRIGGER EXECUTION
-// Keep this export for existing UCCIS components.
+// Keep existing export for UCCIS components.
 // ======================================================
 
 export const triggerExecution = async (payload) => {
   console.log("[TRIGGER EXECUTION]", payload);
 
-  return axios.post(
-    `${API_BASE_URL}/action/trigger`,
-    payload,
-    {
-      timeout: 15000,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
+  return PUBLIC_API.post(
+    "/action/trigger",
+    payload
   );
 };
 
@@ -221,6 +258,16 @@ export const getDecisions = () =>
 
 export const getRuntime = () =>
   API.get("/runtime");
+
+// ======================================================
+// AUTHENTICATION APIs
+// ======================================================
+
+export const login = (credentials) =>
+  API.post("/v2/auth/login", credentials);
+
+export const getCurrentUser = () =>
+  API.get("/v2/auth/me");
 
 // ======================================================
 // TASK 32 APIs
