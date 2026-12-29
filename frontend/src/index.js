@@ -33,9 +33,13 @@ import NagarpranaliFlooding from "./nagarpranali/NagarpranaliFlooding";
 // ROLE CONFIGURATION
 // ======================================================
 
+// SUPER ADMIN
+
 const SUPER_ADMIN_ROLES = [
   "super_admin",
 ];
+
+// ADMIN
 
 const ADMIN_ROLES = [
   "admin",
@@ -43,21 +47,35 @@ const ADMIN_ROLES = [
   "eo",
 ];
 
+// MANAGER
+
 const MANAGER_ROLES = [
   "manager",
-  "officer",
 ];
 
-// Principal Secretary role
+// OFFICER - RETAINED FOR EXISTING ACCOUNTS
+
+const OFFICER_ROLES = [
+  "officer",
+  "director",
+  "eo",
+];
+
+// PRINCIPAL SECRETARY
+
 const PRINCIPAL_SECRETARY_ROLES = [
   "principal_secretary",
   "principal-secretary",
   "principal secretary",
 ];
 
+// CITIZEN
+
 const CITIZEN_ROLES = [
   "citizen",
 ];
+
+// GROUND WORKER
 
 const GROUND_WORKER_ROLES = [
   "operator",
@@ -67,12 +85,21 @@ const GROUND_WORKER_ROLES = [
   "field_worker",
 ];
 
+// ======================================================
+// CITY STAFF ROLES
+// ======================================================
+
 const CITY_STAFF_ROLES = [
   ...SUPER_ADMIN_ROLES,
   ...ADMIN_ROLES,
   ...MANAGER_ROLES,
+  ...OFFICER_ROLES,
   ...PRINCIPAL_SECRETARY_ROLES,
 ];
+
+// ======================================================
+// ALL STAFF ROLES
+// ======================================================
 
 const ALL_STAFF_ROLES = [
   ...CITY_STAFF_ROLES,
@@ -168,27 +195,13 @@ function App() {
       />
 
       {/* ==========================================
-          SUPER ADMIN COMMAND CENTER
+          SUPER ADMIN DASHBOARD
       ========================================== */}
 
       <Route
         path="/command-center"
         element={
           <StaffOnly allowedRoles={SUPER_ADMIN_ROLES}>
-            <MainCommandDashboard />
-          </StaffOnly>
-        }
-      />
-
-      {/* ==========================================
-          PRINCIPAL SECRETARY DASHBOARD
-          Uses MainCommandDashboard
-      ========================================== */}
-
-      <Route
-        path="/principal-secretary"
-        element={
-          <StaffOnly allowedRoles={CITY_STAFF_ROLES}>
             <MainCommandDashboard />
           </StaffOnly>
         }
@@ -221,6 +234,19 @@ function App() {
       />
 
       {/* ==========================================
+          GROUND WORKER DASHBOARD
+      ========================================== */}
+
+      <Route
+        path="/role-dashboard/ground-worker"
+        element={
+          <StaffOnly allowedRoles={GROUND_WORKER_ROLES}>
+            <RoleBasedDashboard role="ground-worker" />
+          </StaffOnly>
+        }
+      />
+
+      {/* ==========================================
           CITIZEN DASHBOARD
       ========================================== */}
 
@@ -234,14 +260,31 @@ function App() {
       />
 
       {/* ==========================================
-          GROUND WORKER DASHBOARD
+          OFFICER DASHBOARD
+          LEGACY ROUTE
       ========================================== */}
 
       <Route
-        path="/role-dashboard/ground-worker"
+        path="/role-dashboard/officer"
         element={
-          <StaffOnly allowedRoles={GROUND_WORKER_ROLES}>
-            <RoleBasedDashboard role="ground-worker" />
+          <StaffOnly allowedRoles={OFFICER_ROLES}>
+            <RoleBasedDashboard role="officer" />
+          </StaffOnly>
+        }
+      />
+
+      {/* ==========================================
+          PRINCIPAL SECRETARY DASHBOARD
+
+          Accessible to authorized city staff,
+          including Admin, Manager and Super Admin.
+      ========================================== */}
+
+      <Route
+        path="/principal-secretary"
+        element={
+          <StaffOnly allowedRoles={CITY_STAFF_ROLES}>
+            <MainCommandDashboard />
           </StaffOnly>
         }
       />
@@ -260,8 +303,7 @@ function App() {
       />
 
       {/* ==========================================
-          MAIN PRINCIPAL SECRETARY DASHBOARD
-          This is the dashboard shown in screenshot 2
+          MAIN DASHBOARD
       ========================================== */}
 
       <Route
@@ -273,7 +315,7 @@ function App() {
         }
       />
 
-      {/* Support nested dashboard URLs */}
+      {/* SUPPORT NESTED DASHBOARD URLS */}
 
       <Route
         path="/dashboard/*"
@@ -297,6 +339,7 @@ function App() {
         path="*"
         element={<Navigate to="/login" replace />}
       />
+
     </Routes>
   );
 }
