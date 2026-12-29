@@ -6,7 +6,7 @@
 # ------------------------------------------------------------
 # Stage 1: Build & Dependencies
 # ------------------------------------------------------------
-FROM node:20-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -27,7 +27,7 @@ COPY . .
 # ------------------------------------------------------------
 # Stage 2: Production Runtime
 # ------------------------------------------------------------
-FROM node:20-bookworm-slim
+FROM node:24-bookworm-slim
 
 WORKDIR /app
 
@@ -55,7 +55,7 @@ EXPOSE 5000
 
 # Container-level healthcheck against the UCCIS health endpoint
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -fsS http://127.0.0.1:5000/api/health || exit 1
+    CMD curl -fsS http://127.0.0.1:5000/api/health || exit 1
 
 # Process supervisor
 ENTRYPOINT ["dumb-init", "--"]
