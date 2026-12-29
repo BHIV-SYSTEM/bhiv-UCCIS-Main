@@ -1,5 +1,49 @@
 
 const CivicComplaint = require("../../models/CivicComplaint");
+const mongoose = require("mongoose");
+const crypto = require("crypto");
+const localDb = require("../../config/sqlite");
+
+localDb.run(`
+  CREATE TABLE IF NOT EXISTS local_road_complaints (
+    complaint_number TEXT PRIMARY KEY,
+    citizen_email TEXT NOT NULL,
+    complaint_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )
+`);
+
+const saveLocalRoadComplaint = (complaint) => new Promise((resolve, reject) => {
+  localDb.run(
+    `INSERT INTO local_road_complaints
+      (complaint_number, citizen_email, complaint_json, created_at)
+     VALUES (?, ?, ?, ?)`,
+    [
+      complaint.complaintNumber,
+      complaint.citizenEmail,
+      JSON.stringify(complaint),
+      complaint.createdAt
+    ],
+    (error) => error ? reject(error) : resolve(complaint)
+  );
+});
+
+const findLocalRoadComplaint = (complaintNumber, email) => new Promise((resolve, reject) => {
+  localDb.get(
+    `SELECT complaint_json FROM local_road_complaints
+     WHERE complaint_number = ? AND citizen_email = ?`,
+    [complaintNumber, email],
+    (error, row) => {
+      if (error) return reject(error);
+      if (!row) return resolve(null);
+      try {
+        return resolve(JSON.parse(row.complaint_json));
+      } catch (parseError) {
+        return reject(parseError);
+      }
+    }
+  );
+});
 
 const {
   createComplaintArtifact
@@ -284,6 +328,45 @@ const createComplaint = async ({
       return res.status(400).json({
         success: false,
         message: validationError
+      });
+    }
+
+    // Keep citizen road reporting available during local Atlas outages.
+    // Other complaint types continue to use MongoDB.
+    if (
+      category === "Road damage / pothole" &&
+      mongoose.connection.readyState !== 1
+    ) {
+      const createdAt = new Date().toISOString();
+      const complaintNumber = `NPR-RD-${Date.now().toString().slice(-8)}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+      const complaint = {
+        complaintNumber,
+        citizenName: data.citizenName.trim(),
+        citizenEmail: data.citizenEmail.trim().toLowerCase(),
+        citizenPhone: typeof data.citizenPhone === "string" ? data.citizenPhone.trim() : "",
+        location: data.location.trim(),
+        ward: typeof data.ward === "string" ? data.ward.trim() : "",
+        description: data.description.trim(),
+        category,
+        assignedDepartment: department,
+        status: "Submitted",
+        priority,
+        source,
+        evidence_status: "Pending",
+        evidence_error: "Stored locally; MongoDB evidence integration is unavailable.",
+        timeline: [{ action: timelineAction, note: timelineNote, actor: "Citizen", at: createdAt }],
+        createdAt,
+        updatedAt: createdAt,
+        local_only: true
+      };
+
+      await saveLocalRoadComplaint(complaint);
+
+      return res.status(201).json({
+        success: true,
+        message: successMessage,
+        complaint,
+        local_only: true
       });
     }
 
@@ -607,8 +690,10 @@ exports.trackComplaint = async (req, res) => {
       });
     }
 
-    const complaint =
-      await CivicComplaint.findOne({
+    let complaint = null;
+
+    if (mongoose.connection.readyState === 1) {
+      complaint = await CivicComplaint.findOne({
         complaintNumber,
         citizenEmail: email
       })
@@ -616,6 +701,11 @@ exports.trackComplaint = async (req, res) => {
           "complaintNumber category location ward status priority assignedDepartment resolutionNote timeline createdAt updatedAt evidence_status evidence_error trace_id signal_id bucket_artifact_id bucket_hash bucket_sequence bucket_parent_hash"
         )
         .lean();
+    }
+
+    if (!complaint) {
+      complaint = await findLocalRoadComplaint(complaintNumber, email);
+    }
 
     if (!complaint) {
       return res.status(404).json({

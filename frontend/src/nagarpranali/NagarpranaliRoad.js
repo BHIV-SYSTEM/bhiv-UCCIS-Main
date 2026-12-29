@@ -6,7 +6,7 @@ import "./NagarpranaliRoad.css";
 
 const API_ROOT = (
   process.env.REACT_APP_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
+).trim().replace(/\/+$/, "").replace(/\/api$/i, "");
 
 const API_URL = `${API_ROOT}/api/nagarpranali`;
 
@@ -123,7 +123,12 @@ export default function NagarpranaliRoad({
         { timeout: 20000 }
       );
 
-      setReceipt(response.data?.complaint || null);
+      setReceipt(response.data?.complaint
+        ? {
+            ...response.data.complaint,
+            localOnly: Boolean(response.data.local_only)
+          }
+        : null);
       setForm(initialForm);
 
     } catch (err) {
@@ -131,7 +136,7 @@ export default function NagarpranaliRoad({
         err.response?.data?.message ||
         "Could not submit your road complaint."
       );
-    } finally {
+    } finally {n
       setSubmitting(false);
     }
   };
@@ -460,6 +465,13 @@ export default function NagarpranaliRoad({
               Status: {receipt.status}
 
               <br />
+
+              {receipt.localOnly && (
+                <>
+                  Saved on this computer only; it is not synced to Atlas.
+                  <br />
+                </>
+              )}
 
               Please save your reference number.
             </div>

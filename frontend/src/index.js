@@ -297,7 +297,6 @@ function App() {
         path="*"
         element={<Navigate to="/login" replace />}
       />
-
     </Routes>
   );
 }
