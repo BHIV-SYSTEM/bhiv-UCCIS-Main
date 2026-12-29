@@ -200,6 +200,134 @@ if (!fs.existsSync(runtimeLogDirTask25)) {
 }
 
 // =====================================================
+// PROJECTS MONITORING API
+// Register before the MongoDB request guard and global 404 handler.
+// The handlers connect to MongoDB themselves, so this route works in
+// both normal Node hosting and Vercel-style lazy connection environments.
+// Collection: uccis_projects
+// =====================================================
+const UCCISProjectSchema = new mongoose.Schema(
+    {
+        projectName: { type: String, trim: true, index: true },
+        project_name: { type: String, trim: true },
+        projectCode: { type: String, trim: true },
+        project_code: { type: String, trim: true },
+        name: { type: String, trim: true },
+        title: { type: String, trim: true },
+        department: { type: String, trim: true },
+        district: { type: String, trim: true },
+        city: { type: String, trim: true },
+        location: { type: String, trim: true },
+        description: { type: String, default: "" },
+        status: { type: String, trim: true, default: "Planned", index: true },
+        projectStatus: { type: String, trim: true },
+        project_status: { type: String, trim: true },
+        progress: { type: Number, min: 0, max: 100, default: 0 },
+        budget: { type: Number, min: 0, default: 0 },
+        startDate: Date,
+        endDate: Date
+    },
+    { timestamps: true, strict: false, collection: "uccis_projects" }
+);
+
+const UCCISProject = mongoose.models.UCCISProject ||
+    mongoose.model("UCCISProject", UCCISProjectSchema);
+
+app.get("/api/projects/health", (req, res) => {
+    return res.status(200).json({
+        success: true,
+        service: "UCCIS Projects API",
+        status: "running",
+        routeVersion: "projects-api-v1",
+        database: mongoose.connection.readyState === 1 ? "connected" : "not_connected",
+        collection: "uccis_projects",
+        timestamp: new Date().toISOString()
+    });
+});
+
+app.get("/api/projects", async (req, res) => {
+    try {
+        await connectMongo();
+        const projects = await UCCISProject.find({})
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .lean();
+        return res.status(200).json({
+            success: true,
+            total: projects.length,
+            data: projects,
+            projects
+        });
+    } catch (error) {
+        console.error("[Projects API] GET /api/projects failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve projects",
+            error: process.env.NODE_ENV === "production" ? undefined : error.message
+        });
+    }
+});
+
+app.get("/api/projects/monitoring", async (req, res) => {
+    try {
+        await connectMongo();
+        const projects = await UCCISProject.find({})
+            .sort({ updatedAt: -1, createdAt: -1 })
+            .lean();
+        const summary = projects.reduce((result, project) => {
+            const status = String(
+                project.status || project.projectStatus || project.project_status || ""
+            ).trim().toLowerCase();
+            if (status.includes("complete")) result.completed += 1;
+            else if (status.includes("progress") || status.includes("active")) result.inProgress += 1;
+            else if (status.includes("delay") || status.includes("overdue")) result.delayed += 1;
+            else result.planned += 1;
+            return result;
+        }, {
+            total: projects.length,
+            completed: 0,
+            inProgress: 0,
+            delayed: 0,
+            planned: 0
+        });
+        return res.status(200).json({
+            success: true,
+            summary,
+            total: projects.length,
+            data: projects,
+            projects
+        });
+    } catch (error) {
+        console.error("[Projects API] GET /api/projects/monitoring failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve project monitoring data",
+            error: process.env.NODE_ENV === "production" ? undefined : error.message
+        });
+    }
+});
+
+app.get("/api/projects/:id", async (req, res) => {
+    try {
+        await connectMongo();
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid project ID" });
+        }
+        const project = await UCCISProject.findById(req.params.id).lean();
+        if (!project) {
+            return res.status(404).json({ success: false, message: "Project not found" });
+        }
+        return res.status(200).json({ success: true, data: project, project });
+    } catch (error) {
+        console.error("[Projects API] GET /api/projects/:id failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve project",
+            error: process.env.NODE_ENV === "production" ? undefined : error.message
+        });
+    }
+});
+
+// =====================================================
 // MONGODB REQUEST GUARD
 // =====================================================
 // Vercel has no permanent process, so MongoDB is connected lazily and the
@@ -252,6 +380,8 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 // AIS CSV data source (works independently of MongoDB)
 const aisRoutes = require("./routes/aisRoutes");
 app.use("/api/ais", aisRoutes);
+
+// Projects API is registered above the MongoDB guard. Do not mount it again here.
 
 // ---------- Task 3 ----------
 const intelligenceRoutes = require("./routes/intelligenceRoutes");
@@ -340,8 +470,10 @@ const phaseRoutes = require("./routes/phaseRoutes");
 // (merged for Task 36) now exports it alongside connectDB/connectDBTask35,
 // so it needs to be pulled in here for Task 36's own connectDB() call
 // further down to have something valid to invoke.
-const { connectDB, db, connectDBTask36 } = require("./config/db");
+const { connectDB, db, connectDBTask36, task24DB, task33DB } = require("./config/db");
 const authRouteTask15 = require("./routes/auth");
+// Government Systems + BHIV TANTRA Integration
+const integrationRoutes = require("./routes/integrationRoutes");
 const nagarpranaliComplaintRoutes = require("./api/nagarpranali/complaint.routes");
 const signalRouteTask15 = require("./routes/signal");
 const replayRouteTask15 = require("./routes/replay");
@@ -378,7 +510,7 @@ const replayRouteTask23 = require("./routes/replayRoutesTask23");
 const runtimeRoutesTask23 = require("./routes/runtimeRoutesTask23");
 
 // ---------- Task 24 ----------
-const dbTask24 = db;
+const dbTask24 = task24DB;
 
 const createSignalTable = require("./models/Signal");
 const createTelemetryTable = require("./models/Telemetry");
@@ -419,7 +551,7 @@ const replayRouteTask25 = replayRouteTask15;
 // ---------- Task 26 ----------
 const connectDBTask26 = connectDB;
 const TelemetryModelTask26 = createTelemetryTable;
-const RuntimeLogModelTask26 = require("./models/RuntimeLog");
+const RuntimeLogModelTask26 = require("./models/RuntimeLogTask26");
 
 // ---------- Task 27 ----------
 const mysqlDB = db;
@@ -451,10 +583,10 @@ const replayRoutesTask32 = require("./routes/replayRoutesTask32");
 const dashboardRoutesTask32 = require("./routes/dashboardRoutesTask32");
 
 // ---------- Task 33 ----------
-const dbTask33 = db;
+const dbTask33 = task33DB;
 const runtimeRoutesTask33 = require("./routes/runtimeRoutesTask33");
 const replayRoutesTask33 = require("./routes/replayRoutesTask33");
-const healthRoutesTask33 = require("./routes/healthRoutes");
+const healthRoutesTask33 = require("./routes/healthRoutesTask33");
 const commandCenterRoutesTask33 = require("./routes/commandCenterRoutes");
 
 const requestLoggerTask33 = require("./middleware/requestLogger");
@@ -1117,6 +1249,12 @@ safeUse("/api", phaseRoutes, "phaseRoutes");
 // =====================================================
 
 safeUse("/api/v2/auth", authRouteTask15, "authRoute (Task 15)");
+// Government Systems + BHIV TANTRA Integration Gateway
+safeUse(
+    "/api/integrations",
+    integrationRoutes,
+    "Government Systems and BHIV TANTRA Integration"
+);
 safeUse("/api/auth", authRouteTask15, "authRoute (Frontend Login compatibility)");
 safeUse("/api/nagarpranali", nagarpranaliComplaintRoutes, "Nagarpranali citizen complaints");
 safeUse("/api/v2/signal", signalRouteTask15, "signalRoute (Task 15)");
@@ -2033,7 +2171,7 @@ TASK 34 ROUTES
 
 app.use("/api/signals", signalTask34);
 app.use("/api/telemetry", telemetryTask34);
-app.use("/api/incidents", incidentTask34);
+app.use("/api/v2/task34/incidents", incidentTask34);
 app.use("/api/escalations", escalationTask34);
 app.use("/api/replay", replayTask34);
 app.use("/api/evidenceTask34", evidenceTask34);

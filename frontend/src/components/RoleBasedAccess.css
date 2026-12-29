@@ -1,0 +1,349 @@
+.rb-dashboard {
+  min-height: 100vh;
+  background: #061522;
+  color: #edf6ff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.rb-header {
+  min-height: 72px;
+  padding: 12px 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  background: #091d2d;
+  border-bottom: 1px solid #24445b;
+}
+
+.rb-brand,
+.rb-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rb-logo {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #087fbd, #087d68);
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.rb-brand strong,
+.rb-brand small {
+  display: block;
+}
+
+.rb-brand small {
+  margin-top: 4px;
+  color: #8faabd;
+  font-size: 11px;
+}
+
+.rb-account {
+  color: #cbdce8;
+  font-size: 13px;
+}
+
+.rb-account button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid #35536a;
+  border-radius: 7px;
+  background: transparent;
+  color: #e8f4fb;
+  cursor: pointer;
+}
+
+.rb-account button:hover {
+  border-color: #48b6d8;
+}
+
+.rb-main {
+  width: min(1200px, 92%);
+  margin: 34px auto;
+}
+
+.rb-page-heading {
+  margin-bottom: 28px;
+}
+
+.rb-page-heading > span {
+  color: #60d8bd;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.rb-page-heading h1 {
+  margin: 10px 0;
+  font-size: clamp(25px, 4vw, 36px);
+}
+
+.rb-page-heading p {
+  color: #9db5c8;
+  line-height: 1.6;
+}
+
+.rb-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.rb-card {
+  min-height: 155px;
+  padding: 18px;
+  border: 1px solid #29475c;
+  border-top: 3px solid #36a8d1;
+  border-radius: 12px;
+  background: #0b2030;
+}
+
+.rb-card-icon {
+  color: #6bcbe8;
+  margin-bottom: 13px;
+}
+
+.rb-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.rb-card p {
+  margin: 0;
+  color: #94adbf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rb-section-title {
+  margin: 32px 0 15px;
+  font-size: 19px;
+}
+
+.rb-module-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.rb-module-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 165px;
+  padding: 19px;
+  border: 1px solid #29475c;
+  border-radius: 12px;
+  background: #0b2030;
+  color: #edf6ff;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.rb-module-card:hover {
+  border-color: #3bb99e;
+  transform: translateY(-2px);
+  background: #102b3e;
+}
+
+.rb-module-icon {
+  margin-bottom: 13px;
+  color: #65c9e7;
+}
+
+.rb-module-card strong {
+  margin-bottom: 8px;
+}
+
+.rb-module-card small {
+  color: #96afc1;
+  line-height: 1.5;
+}
+
+.rb-module-card b {
+  margin-top: auto;
+  padding-top: 14px;
+  color: #65d8bd;
+  font-size: 12px;
+}
+
+.rb-field-panel {
+  margin-top: 25px;
+  padding: 20px;
+  border: 1px solid #29475c;
+  border-radius: 12px;
+  background: #0a1e2e;
+}
+
+.rb-field-panel h2 {
+  margin-top: 0;
+}
+
+.rb-field-panel > p {
+  color: #94adbf;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rb-citizen-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 22px;
+  padding: 25px;
+  border: 1px solid #28536a;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #0e354b, #0c2838);
+}
+
+.rb-citizen-welcome h2 {
+  margin: 0 0 8px;
+}
+
+.rb-citizen-welcome p {
+  margin: 0;
+  color: #a7c0d0;
+  line-height: 1.6;
+}
+
+.rb-citizen-welcome > span {
+  font-size: 42px;
+}
+
+/* Login portal selection */
+
+.role-selection-container {
+  width: min(100%, 950px);
+  padding: 32px;
+  border: 1px solid #24445f;
+  border-radius: 18px;
+  background: rgba(12, 31, 49, 0.97);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.role-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 25px;
+}
+
+.role-selection-card {
+  min-height: 155px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid #315d7c;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #102b40, #0b2033);
+  color: #ffffff;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.role-selection-card:hover {
+  transform: translateY(-3px);
+  border-color: #48b6f5;
+  background: #153b57;
+}
+
+.role-selection-icon {
+  margin-bottom: 12px;
+  font-size: 27px;
+}
+
+.role-selection-title {
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+
+.role-selection-description {
+  color: #a9c4db;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.role-selection-action {
+  margin-top: auto;
+  padding-top: 12px;
+  color: #65c4ff;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.role-back-button {
+  display: block;
+  margin-bottom: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #65c4ff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.role-back-button:hover {
+  color: white;
+}
+
+.role-portal-label {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #60d8bd;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 850px) {
+  .rb-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rb-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .role-selection-container {
+    padding: 20px;
+  }
+
+  .role-selection-grid,
+  .rb-card-grid,
+  .rb-module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-header {
+    align-items: flex-start;
+  }
+
+  .rb-account {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .rb-account > span {
+    display: none;
+  }
+
+  .rb-citizen-welcome {
+    align-items: flex-start;
+  }
+}

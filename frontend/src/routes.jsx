@@ -1,3 +1,5 @@
+
+import React from "react";
 import { Routes, Route } from "react-router-dom";
 
 import Dashboard from "./pages/Dashboard";
@@ -9,12 +11,36 @@ import AISDashboard from "./pages/AISDashboard";
 function RoutesPage() {
   return (
     <Routes>
-      <Route path="/" element={<Dashboard />} />
-      <Route path="/ais" element={<AISDashboard />} />
-      <Route path="/escalation" element={<EscalationView />} />
-      <Route path="/execution" element={<FieldExecution />} />
-      <Route path="/replay" element={<ReplayView />} />
 
+      {/* Principal Secretary Dashboard */}
+      <Route
+        path="/principal-secretary"
+        element={<Dashboard />}
+      />
+
+      {/* AIS Data Explorer */}
+      <Route
+        path="/ais"
+        element={<AISDashboard />}
+      />
+
+      {/* Other operational modules */}
+      <Route
+        path="/escalation"
+        element={<EscalationView />}
+      />
+
+      <Route
+        path="/execution"
+        element={<FieldExecution />}
+      />
+
+      <Route
+        path="/replay"
+        element={<ReplayView />}
+      />
+
+      {/* Existing phase routes */}
       <Route path="/phase/replay" element={<Dashboard />} />
       <Route path="/phase/concurrency" element={<Dashboard />} />
       <Route path="/phase/corruption" element={<Dashboard />} />
@@ -26,7 +52,11 @@ function RoutesPage() {
       <Route path="/phase/failure" element={<Dashboard />} />
       <Route path="/phase/final" element={<Dashboard />} />
 
+      {/* Default dashboard */}
+      <Route path="/" element={<Dashboard />} />
+
       <Route path="*" element={<Dashboard />} />
+
     </Routes>
   );
 }

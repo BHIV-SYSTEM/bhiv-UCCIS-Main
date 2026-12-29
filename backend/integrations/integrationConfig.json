@@ -1,0 +1,67 @@
+{
+    "systems": {
+        "jjm": {
+            "name": "Jal Jeevan Mission",
+            "baseUrlEnv": "JJM_API_BASE_URL",
+            "tokenEnv": "JJM_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "JJM_INTEGRATION_ENABLED"
+        },
+        "sbmg": {
+            "name": "Swachh Bharat Mission - Gramin",
+            "baseUrlEnv": "SBMG_API_BASE_URL",
+            "tokenEnv": "SBMG_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "SBMG_INTEGRATION_ENABLED"
+        },
+        "gsda": {
+            "name": "Groundwater Surveys and Development Agency",
+            "baseUrlEnv": "GSDA_API_BASE_URL",
+            "tokenEnv": "GSDA_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "GSDA_INTEGRATION_ENABLED"
+        },
+        "mjp": {
+            "name": "Maharashtra Jeevan Pradhikaran",
+            "baseUrlEnv": "MJP_API_BASE_URL",
+            "tokenEnv": "MJP_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "MJP_INTEGRATION_ENABLED"
+        },
+        "egramswaraj": {
+            "name": "eGramSwaraj",
+            "baseUrlEnv": "EGRAMSWARAJ_API_BASE_URL",
+            "tokenEnv": "EGRAMSWARAJ_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "EGRAMSWARAJ_INTEGRATION_ENABLED"
+        },
+        "mgnrega": {
+            "name": "MGNREGA",
+            "baseUrlEnv": "MGNREGA_API_BASE_URL",
+            "tokenEnv": "MGNREGA_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "MGNREGA_INTEGRATION_ENABLED"
+        },
+        "aaplesarkar": {
+            "name": "Aaple Sarkar",
+            "baseUrlEnv": "AAPLESARKAR_API_BASE_URL",
+            "tokenEnv": "AAPLESARKAR_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "AAPLESARKAR_INTEGRATION_ENABLED"
+        },
+        "mrsac": {
+            "name": "Maharashtra Remote Sensing Application Centre",
+            "baseUrlEnv": "MRSAC_API_BASE_URL",
+            "tokenEnv": "MRSAC_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "MRSAC_INTEGRATION_ENABLED"
+        },
+        "tantra": {
+            "name": "BHIV TANTRA Ecosystem",
+            "baseUrlEnv": "TANTRA_API_BASE_URL",
+            "tokenEnv": "TANTRA_API_TOKEN",
+            "healthPath": "/health",
+            "enabledEnv": "TANTRA_INTEGRATION_ENABLED"
+        }
+    }
+}
