@@ -1,6 +1,28 @@
-
 import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  BarChart3,
+  Building2,
+  CheckCircle2,
+  ClipboardList,
+  Construction,
+  Crown,
+  Droplets,
+  Eye,
+  EyeOff,
+  HardHat,
+  LayoutDashboard,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Trash2,
+  User,
+  UserPlus,
+  Waves,
+} from "lucide-react";
 import API from "../services/api";
 import "./Login.css";
 
@@ -12,9 +34,11 @@ const ROLES = [
   {
     id: "super-admin",
     name: "Super Admin",
+    badge: "COMMAND",
+    accent: "indigo",
+    Icon: Crown,
     description:
       "Full access to all departments, modules and system operations.",
-    icon: "👑",
     features: [
       "All Departments and Modules",
       "All Users and Roles",
@@ -26,9 +50,11 @@ const ROLES = [
   {
     id: "admin",
     name: "Admin",
+    badge: "ADMINISTRATION",
+    accent: "sky",
+    Icon: Building2,
     description:
       "Manage municipal departments, complaints and administrative operations.",
-    icon: "🏛️",
     features: [
       "Department Management",
       "Complaint Monitoring",
@@ -40,9 +66,11 @@ const ROLES = [
   {
     id: "manager",
     name: "Manager",
+    badge: "OPERATIONS",
+    accent: "emerald",
+    Icon: BarChart3,
     description:
       "Manage department activities, team performance and assigned work.",
-    icon: "📊",
     features: [
       "Department Overview",
       "Team Performance",
@@ -54,9 +82,11 @@ const ROLES = [
   {
     id: "ground-worker",
     name: "Ground Worker",
+    badge: "FIELD OPS",
+    accent: "amber",
+    Icon: HardHat,
     description:
       "Simple, mobile-friendly workspace for field operations.",
-    icon: "🦺",
     features: [
       "My Assigned Work",
       "Today's Tasks",
@@ -68,9 +98,11 @@ const ROLES = [
   {
     id: "citizen",
     name: "Citizen",
+    badge: "PUBLIC PORTAL",
+    accent: "violet",
+    Icon: User,
     description:
       "Submit municipal complaints and track their progress.",
-    icon: "👤",
     features: [
       "Submit Complaints",
       "Track Complaint Status",
@@ -84,33 +116,37 @@ const ROLES = [
 // CITIZEN COMPLAINT SERVICES
 // ====================================================
 
-const services = [
+const SERVICES = [
   {
     title: "Garbage Collection",
     description:
       "Missed collection, overflowing bins and sanitation issues.",
-    icon: "♻️",
+    Icon: Trash2,
+    accent: "emerald",
     path: "/nagarpranali",
   },
   {
     title: "Road Complaint",
     description:
       "Damaged roads, potholes, broken footpaths and road repair issues.",
-    icon: "🛣️",
+    Icon: Construction,
+    accent: "amber",
     path: "/nagarpranali/road",
   },
   {
     title: "Water Services",
     description:
       "Water leakage, supply interruptions and water quality issues.",
-    icon: "💧",
+    Icon: Droplets,
+    accent: "sky",
     path: "/nagarpranali/water",
   },
   {
     title: "Flooding & Drainage",
     description:
       "Waterlogging, flooded roads and overflowing drains.",
-    icon: "🌊",
+    Icon: Waves,
+    accent: "indigo",
     path: "/nagarpranali/flooding",
   },
 ];
@@ -137,6 +173,8 @@ export default function Login() {
 
   const inFlight = useRef(false);
 
+  const [authMode, setAuthMode] = useState("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -159,11 +197,16 @@ export default function Login() {
     (role) => role.id === selectedRoleId
   );
 
+  const isCitizenPortal = selectedRole?.id === "citizen";
+  const isSignUpMode = isCitizenPortal && authMode === "register";
+
   // ====================================================
   // CHANGE PORTAL
   // ====================================================
 
   function changeRole(roleId) {
+    setAuthMode("login");
+    setName("");
     setEmail("");
     setPassword("");
     setShowPassword(false);
@@ -208,21 +251,9 @@ export default function Login() {
     const role = normalizeRole(userRole);
 
     const allowedRoles = {
-      "super-admin": [
-        "super-admin",
-      ],
-
-      admin: [
-        "admin",
-        "director",
-        "eo",
-        "principal-secretary",
-      ],
-
-      manager: [
-        "manager",
-      ],
-
+      "super-admin": ["super-admin"],
+      admin: ["admin", "director", "eo", "principal-secretary"],
+      manager: ["manager"],
       "ground-worker": [
         "ground-worker",
         "operator",
@@ -230,26 +261,33 @@ export default function Login() {
         "field-worker",
         "cleaning-crew",
       ],
-
-      citizen: [
-        "citizen",
-      ],
+      citizen: ["citizen"],
     };
 
     return (allowedRoles[portalId] || []).includes(role);
   }
 
   // ====================================================
-  // LOGIN HANDLER
+  // LOGIN & CITIZEN SIGN-UP HANDLER
   // ====================================================
 
-  async function handleLogin(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (inFlight.current) return;
 
+    if (isSignUpMode && !name.trim()) {
+      setError("Enter your full name.");
+      return;
+    }
+
     if (!email.trim() || !password) {
       setError("Enter your email address and password.");
+      return;
+    }
+
+    if (isSignUpMode && password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
@@ -263,10 +301,19 @@ export default function Login() {
     setError("");
 
     try {
-      const response = await API.post("/auth/login", {
-        email: email.trim(),
-        password,
-      });
+      const endpoint = isSignUpMode ? "/auth/register" : "/auth/login";
+      const payload = isSignUpMode
+        ? {
+            name: name.trim(),
+            email: email.trim(),
+            password,
+          }
+        : {
+            email: email.trim(),
+            password,
+          };
+
+      const response = await API.post(endpoint, payload);
 
       const data = response.data || {};
       const token = data.token || data.accessToken;
@@ -274,8 +321,7 @@ export default function Login() {
 
       if (!token) {
         throw new Error(
-          data.message ||
-            "The server did not return a login token."
+          data.message || "The server did not return a login token."
         );
       }
 
@@ -293,31 +339,22 @@ export default function Login() {
       }
 
       const normalizedUserRole = normalizeRole(user.role);
-
-      const dashboardPath =
-        dashboardRoutes[normalizedUserRole];
+      const dashboardPath = dashboardRoutes[normalizedUserRole];
 
       if (!dashboardPath) {
-        throw new Error(
-          "No dashboard is configured for this account."
-        );
+        throw new Error("No dashboard is configured for this account.");
       }
 
-      // Store authentication details.
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
 
-      // Navigate to the appropriate dashboard.
-      navigate(dashboardPath, {
-        replace: true,
-      });
-
+      navigate(dashboardPath, { replace: true });
     } catch (err) {
       const status = err.response?.status;
 
       setError(
         status === 429
-          ? "Too many login attempts. Please wait before trying again."
+          ? "Too many attempts. Please wait before trying again."
           : err.response?.data?.message ||
               err.message ||
               "Unable to sign in. Check the backend connection."
@@ -334,72 +371,106 @@ export default function Login() {
 
   if (!selectedRole) {
     return (
-      <main className="login-page role-selection-page">
+      <main className="uccis-auth-page">
+        <div className="uccis-shell uccis-shell--wide">
+          {/* TOP BRAND HEADER */}
+          <header className="uccis-topbar">
+            <div className="uccis-brand">
+              <div className="uccis-brand-mark" aria-hidden="true">
+                <span>U</span>
+              </div>
+              <div className="uccis-brand-text">
+                <h1>UCCIS</h1>
+                <p>Unified Civic Command &amp; Intelligence System</p>
+              </div>
+            </div>
 
-        <section className="role-selection-container">
+            <div className="uccis-status-pill">
+              <ShieldCheck size={15} />
+              <span>Role-Based Municipal Access</span>
+            </div>
+          </header>
 
-          <div className="login-logo">U</div>
+          {/* PORTAL SELECTION HEADER */}
+          <section className="uccis-portal-panel">
+            <div className="uccis-section-head">
+              <div>
+                <span className="uccis-eyebrow">WORKSPACE PORTALS</span>
+                <h2>Select Your Portal</h2>
+                <p>
+                  Choose your assigned role to open the corresponding UCCIS
+                  workspace.
+                </p>
+              </div>
+            </div>
 
-          <h1>UCCIS</h1>
+            {/* SYMMETRICAL 5-CARD GRID (3 TOP + 2 BOTTOM) */}
+            <div className="uccis-portal-grid">
+              {ROLES.map((role, index) => {
+                const RoleIcon = role.Icon;
+                const spanClass =
+                  index < 3
+                    ? "uccis-portal-card--top"
+                    : "uccis-portal-card--bottom";
 
-          <p className="login-subtitle">
-            Unified Civic Command & Intelligence System
-          </p>
+                return (
+                  <button
+                    type="button"
+                    key={role.id}
+                    className={`uccis-portal-card uccis-accent--${role.accent} ${spanClass}`}
+                    onClick={() => changeRole(role.id)}
+                  >
+                    <div className="uccis-portal-card-head">
+                      <div className="uccis-icon-badge">
+                        <RoleIcon size={20} />
+                      </div>
+                      <span className="uccis-role-badge">{role.badge}</span>
+                    </div>
 
-          <div className="login-heading">
-            <h2>Select Your Portal</h2>
+                    <h3 className="uccis-portal-title">{role.name}</h3>
+                    <p className="uccis-portal-desc">{role.description}</p>
 
-            <p>
-              Choose your role to access the appropriate UCCIS
-              workspace.
-            </p>
-          </div>
+                    <ul className="uccis-feature-list">
+                      {role.features.map((feature) => (
+                        <li key={feature}>
+                          <CheckCircle2 size={14} className="uccis-check-icon" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
 
-          <div className="role-selection-grid">
+                    <div className="uccis-portal-action">
+                      <span>Continue to {role.name}</span>
+                      <ArrowRight size={15} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-            {ROLES.map((role) => (
+          {/* FOOTER */}
+          <footer className="uccis-page-footer">
+            <span>UCCIS · Unified Civic Command &amp; Intelligence System</span>
+            <div className="uccis-footer-links">
               <button
                 type="button"
-                key={role.id}
-                className="role-selection-card"
-                onClick={() => changeRole(role.id)}
+                className="uccis-text-link"
+                onClick={() => navigate("/nagarpranali")}
               >
-
-                <span className="role-selection-icon">
-                  {role.icon}
-                </span>
-
-                <span className="role-selection-title">
-                  {role.name}
-                </span>
-
-                <span className="role-selection-description">
-                  {role.description}
-                </span>
-
-                <ul className="role-feature-list">
-                  {role.features.map((feature) => (
-                    <li key={feature}>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <span className="role-selection-action">
-                  Continue →
-                </span>
-
+                Citizen Complaint Services
               </button>
-            ))}
-
-          </div>
-
-          <p className="login-bottom">
-            UCCIS · Unified Civic Command & Intelligence System
-          </p>
-
-        </section>
-
+              <span className="uccis-dot" aria-hidden="true">·</span>
+              <button
+                type="button"
+                className="uccis-text-link"
+                onClick={() => navigate("/ais")}
+              >
+                AIS Intelligence
+              </button>
+            </div>
+          </footer>
+        </div>
       </main>
     );
   }
@@ -408,217 +479,276 @@ export default function Login() {
   // ROLE-SPECIFIC LOGIN SCREEN
   // ====================================================
 
+  const SelectedIcon = selectedRole.Icon;
+
   return (
-    <main className="login-page">
-
-      <section className="login-card">
-
-        <div className="login-logo">U</div>
-
-        <h1>UCCIS</h1>
-
-        <p className="login-subtitle">
-          Unified Civic Command & Intelligence System
-        </p>
-
-        <div className="login-heading">
-
-          <span className="role-portal-label">
-            {selectedRole.name.toUpperCase()} PORTAL
-          </span>
-
-          <h2>Welcome Back</h2>
-
-          <p>
-            Sign in to access your municipal workspace.
-          </p>
-
-        </div>
-
-        {/* SELECTED PORTAL FEATURES */}
-
-        <div className="selected-role-features">
-
-          <h3>Portal Access</h3>
-
-          <ul className="role-feature-list">
-            {selectedRole.features.map((feature) => (
-              <li key={feature}>
-                {feature}
-              </li>
-            ))}
-          </ul>
-
-        </div>
-
-        {/* LOGIN FORM */}
-
-        <form onSubmit={handleLogin}>
-
-          <div className="login-field">
-
-            <label htmlFor="uccis-email">
-              Email Address
-            </label>
-
-            <input
-              id="uccis-email"
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(event) =>
-                setEmail(event.target.value)
-              }
-              placeholder="Enter your email"
-              required
-              disabled={loading}
-            />
-
-          </div>
-
-          <div className="login-field">
-
-            <label htmlFor="uccis-password">
-              Password
-            </label>
-
-            <div className="password-wrapper">
-
-              <input
-                id="uccis-password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
-                placeholder="Enter your password"
-                required
-                disabled={loading}
-              />
-
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() =>
-                  setShowPassword((value) => !value)
-                }
-                disabled={loading}
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-
+    <main className="uccis-auth-page">
+      <div className="uccis-shell">
+        {/* TOP NAVIGATION BAR */}
+        <header className="uccis-topbar">
+          <div className="uccis-brand">
+            <div className="uccis-brand-mark" aria-hidden="true">
+              <span>U</span>
             </div>
-
-          </div>
-
-          {error && (
-            <div className="login-error" role="alert">
-              {error}
+            <div className="uccis-brand-text">
+              <h1>UCCIS</h1>
+              <p>Unified Civic Command &amp; Intelligence System</p>
             </div>
-          )}
+          </div>
 
           <button
-            className="login-button"
-            type="submit"
+            type="button"
+            className="uccis-back-btn"
+            onClick={() => changeRole("")}
             disabled={loading}
           >
-            {loading ? "Signing in..." : "Sign In"}
+            <ArrowLeft size={15} />
+            <span>Change Portal</span>
           </button>
+        </header>
 
-        </form>
-
-        <div className="login-footer">
-          Authorized UCCIS portal access
-        </div>
-
-        <button
-          type="button"
-          className="login-staff-button"
-          onClick={() => changeRole("")}
-          disabled={loading}
-        >
-          ← Change Portal
-        </button>
-
-      </section>
-
-      {/* CITIZEN COMPLAINT SERVICES */}
-
-      <section className="citizen-services">
-
-        <div className="citizen-services-heading">
-
-          <h3>Citizen Complaint Services</h3>
-
-          <p>
-            Choose a service to report an issue to the
-            concerned department.
-          </p>
-
-        </div>
-
-        <div className="complaint-options">
-
-          {services.map((service) => (
-            <button
-              type="button"
-              className="complaint-card"
-              key={service.path}
-              onClick={() => navigate(service.path)}
-            >
-
-              <span className="complaint-icon">
-                {service.icon}
+        {/* SPLIT AUTHENTICATION WORKSPACE */}
+        <section className="uccis-auth-split">
+          {/* LEFT: PORTAL CONTEXT & CAPABILITIES */}
+          <aside className={`uccis-context-pane uccis-accent--${selectedRole.accent}`}>
+            <div className="uccis-context-top">
+              <div className="uccis-icon-badge uccis-icon-badge--lg">
+                <SelectedIcon size={24} />
+              </div>
+              <span className="uccis-role-badge">
+                {selectedRole.name.toUpperCase()} PORTAL
               </span>
+            </div>
 
-              <span className="complaint-card-title">
-                {service.title}
+            <h2 className="uccis-context-title">{selectedRole.name} Workspace</h2>
+            <p className="uccis-context-desc">{selectedRole.description}</p>
+
+            <div className="uccis-capabilities-box">
+              <h3>Portal Access &amp; Capabilities</h3>
+              <ul className="uccis-feature-list">
+                {selectedRole.features.map((feature) => (
+                  <li key={feature}>
+                    <CheckCircle2 size={15} className="uccis-check-icon" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="uccis-context-note">
+              <ShieldCheck size={16} />
+              <span>
+                Role-verified JWT session with protected municipal access.
               </span>
+            </div>
+          </aside>
 
-              <span className="complaint-card-description">
-                {service.description}
-              </span>
+          {/* RIGHT: SIGN-IN / CITIZEN SIGN-UP FORM */}
+          <div className="uccis-form-pane">
+            <div className="uccis-form-head">
+              <h2>{isSignUpMode ? "Create Citizen Account" : "Welcome Back"}</h2>
+              <p>
+                {isSignUpMode
+                  ? "Register to submit municipal complaints and track status updates."
+                  : `Sign in to access your ${selectedRole.name} workspace.`}
+              </p>
+            </div>
 
-              <span className="complaint-card-action">
-                Submit your report →
-              </span>
+            {isCitizenPortal && (
+              <div className="uccis-mode-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!isSignUpMode}
+                  className={`uccis-mode-tab ${!isSignUpMode ? "is-active" : ""}`}
+                  onClick={() => {
+                    setAuthMode("login");
+                    setError("");
+                  }}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isSignUpMode}
+                  className={`uccis-mode-tab ${isSignUpMode ? "is-active" : ""}`}
+                  onClick={() => {
+                    setAuthMode("register");
+                    setError("");
+                  }}
+                >
+                  <UserPlus size={14} />
+                  <span>Sign Up</span>
+                </button>
+              </div>
+            )}
 
-            </button>
-          ))}
+            <form className="uccis-form" onSubmit={handleSubmit} noValidate>
+              {isSignUpMode && (
+                <div className="uccis-field">
+                  <label htmlFor="uccis-name">Full Name</label>
+                  <div className="uccis-input-group">
+                    <User size={16} className="uccis-input-icon" />
+                    <input
+                      id="uccis-name"
+                      type="text"
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Enter your full name"
+                      required
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
+              )}
 
-        </div>
+              <div className="uccis-field">
+                <label htmlFor="uccis-email">Email Address</label>
+                <div className="uccis-input-group">
+                  <Mail size={16} className="uccis-input-icon" />
+                  <input
+                    id="uccis-email"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@uccis.in"
+                    required
+                    disabled={loading}
+                  />
+                </div>
+              </div>
 
-        {/* QUICK LINKS */}
+              <div className="uccis-field">
+                <label htmlFor="uccis-password">Password</label>
+                <div className="uccis-input-group">
+                  <Lock size={16} className="uccis-input-icon" />
+                  <input
+                    id="uccis-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={
+                      isSignUpMode ? "new-password" : "current-password"
+                    }
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={
+                      isSignUpMode
+                        ? "Minimum 8 characters"
+                        : "Enter your password"
+                    }
+                    required
+                    disabled={loading}
+                  />
+                  <button
+                    type="button"
+                    className="uccis-eye-btn"
+                    onClick={() => setShowPassword((v) => !v)}
+                    disabled={loading}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
 
-        <div className="login-quick-links">
+              {error && (
+                <div className="uccis-error" role="alert">
+                  <AlertCircle size={16} />
+                  <span>{error}</span>
+                </div>
+              )}
 
-          <button
-            type="button"
-            className="login-staff-button"
-            onClick={() =>
-              navigate("/nagarpranali/operations")
-            }
-          >
-            Open Complaint Register
-          </button>
+              <button
+                className="uccis-submit-btn"
+                type="submit"
+                disabled={loading}
+              >
+                {loading
+                  ? isSignUpMode
+                    ? "Creating Account..."
+                    : "Signing In..."
+                  : isSignUpMode
+                  ? "Create Citizen Account"
+                  : "Sign In"}
+              </button>
+            </form>
 
-          <button
-            type="button"
-            className="login-staff-button"
-            onClick={() => navigate("/ais")}
-          >
-            AIS Intelligence Dashboard
-          </button>
+            <div className="uccis-form-footer">
+              Authorized UCCIS portal access ·{" "}
+              <button
+                type="button"
+                className="uccis-inline-link"
+                onClick={() => changeRole("")}
+                disabled={loading}
+              >
+                Switch role
+              </button>
+            </div>
+          </div>
+        </section>
 
-        </div>
+        {/* CITIZEN COMPLAINT SERVICES */}
+        <section className="uccis-services-section">
+          <div className="uccis-services-head">
+            <div>
+              <h3>Citizen Complaint Services</h3>
+              <p>
+                Report civic issues directly to the concerned municipal
+                department.
+              </p>
+            </div>
 
-      </section>
+            <div className="uccis-quick-actions">
+              <button
+                type="button"
+                className="uccis-secondary-btn"
+                onClick={() => navigate("/nagarpranali/operations")}
+              >
+                <ClipboardList size={15} />
+                <span>Complaint Register</span>
+              </button>
+              <button
+                type="button"
+                className="uccis-secondary-btn"
+                onClick={() => navigate("/ais")}
+              >
+                <LayoutDashboard size={15} />
+                <span>AIS Intelligence</span>
+              </button>
+            </div>
+          </div>
 
-      <p className="login-bottom">
-        NAGARPRANALI+ · Unified Municipal Citizen Services
-      </p>
+          <div className="uccis-services-grid">
+            {SERVICES.map((service) => {
+              const ServiceIcon = service.Icon;
+              return (
+                <button
+                  type="button"
+                  className={`uccis-service-card uccis-accent--${service.accent}`}
+                  key={service.path}
+                  onClick={() => navigate(service.path)}
+                >
+                  <div className="uccis-icon-badge">
+                    <ServiceIcon size={18} />
+                  </div>
+                  <h4>{service.title}</h4>
+                  <p>{service.description}</p>
+                  <span className="uccis-service-link">
+                    Submit report <ArrowRight size={14} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
+        <footer className="uccis-page-footer">
+          <span>NAGARPRANALI+ · Unified Municipal Citizen Services</span>
+          <span>UCCIS v2</span>
+        </footer>
+      </div>
     </main>
   );
 }
