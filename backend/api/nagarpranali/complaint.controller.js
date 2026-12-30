@@ -83,7 +83,11 @@ const ALLOWED_CATEGORIES = [
   "Garbage collection",
   "Road damage / pothole",
   "Water complaint",
-  "Flooding complaint"
+  "Urban water complaint",
+  "Sewerage complaint",
+  "Sanitation complaint",
+  "Flooding complaint",
+  "Beautification complaint"
 ];
 
 // =====================================================
@@ -575,6 +579,113 @@ exports.createFloodingComplaint = async (req, res) => {
     successMessage: "Your flooding complaint was submitted successfully.",
     timelineAction: "Flooding complaint submitted",
     timelineNote: `Flooding complaint received through Nagarpranali+. Severity: ${severity}.`
+  });
+};
+
+// =====================================================
+// CREATE URBAN WATER COMPLAINT
+// =====================================================
+
+exports.createUrbanWaterComplaint = async (req, res) => {
+  req.body = {
+    ...(req.body || {}),
+    citizenEmail: String(req.body?.citizenEmail || "").trim(),
+    citizenPhone: String(
+      req.body?.citizenPhone || req.body?.phone || ""
+    ).trim()
+  };
+
+  return createComplaint({
+    req,
+    res,
+    category: "Urban water complaint",
+    department: "Urban Water Supply Department",
+    priority: ALLOWED_PRIORITIES.includes(req.body.priority)
+      ? req.body.priority
+      : "Normal",
+    source: "Nagarpranali+ Urban Water Complaint Portal",
+    successMessage: "Your urban water complaint was submitted successfully.",
+    timelineAction: "Urban water complaint submitted",
+    timelineNote: "Urban water complaint received through Nagarpranali+."
+  });
+};
+
+// =====================================================
+// CREATE SEWERAGE / SANITATION COMPLAINT
+// =====================================================
+
+exports.createSewerageComplaint = async (req, res) => {
+  req.body = {
+    ...(req.body || {}),
+    citizenEmail: String(req.body?.citizenEmail || "").trim(),
+    citizenPhone: String(
+      req.body?.citizenPhone || req.body?.phone || ""
+    ).trim()
+  };
+
+  const complaintType = String(
+    req.body.complaintType || "sewerage"
+  ).trim().toLowerCase();
+
+  if (!["sewerage", "sanitation"].includes(complaintType)) {
+    return res.status(400).json({
+      success: false,
+      message: 'complaintType must be either "sewerage" or "sanitation".'
+    });
+  }
+
+  const isSanitation = complaintType === "sanitation";
+
+  return createComplaint({
+    req,
+    res,
+    category: isSanitation
+      ? "Sanitation complaint"
+      : "Sewerage complaint",
+    department: isSanitation
+      ? "Sanitation Department"
+      : "Sewerage and Drainage Department",
+    priority: ALLOWED_PRIORITIES.includes(req.body.priority)
+      ? req.body.priority
+      : "Normal",
+    source: "Nagarpranali+ Sewerage and Sanitation Portal",
+    successMessage: isSanitation
+      ? "Your sanitation complaint was submitted successfully."
+      : "Your sewerage complaint was submitted successfully.",
+    timelineAction: isSanitation
+      ? "Sanitation complaint submitted"
+      : "Sewerage complaint submitted",
+    timelineNote: isSanitation
+      ? "Sanitation complaint received through Nagarpranali+."
+      : "Sewerage complaint received through Nagarpranali+."
+  });
+};
+
+// =====================================================
+// CREATE BEAUTIFICATION COMPLAINT
+// =====================================================
+
+exports.createBeautificationComplaint = async (req, res) => {
+  req.body = {
+    ...(req.body || {}),
+    citizenEmail: String(req.body?.citizenEmail || "").trim(),
+    citizenPhone: String(
+      req.body?.citizenPhone || req.body?.phone || ""
+    ).trim()
+  };
+
+  return createComplaint({
+    req,
+    res,
+    category: "Beautification complaint",
+    department: "Urban Beautification and Public Spaces Department",
+    priority: ALLOWED_PRIORITIES.includes(req.body.priority)
+      ? req.body.priority
+      : "Normal",
+    source: "Nagarpranali+ Beautification Complaint Portal",
+    successMessage: "Your beautification complaint was submitted successfully.",
+    timelineAction: "Beautification complaint submitted",
+    timelineNote: "Beautification complaint received through Nagarpranali+."
   });
 };
 

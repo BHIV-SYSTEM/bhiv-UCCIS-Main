@@ -41,15 +41,11 @@ const complaintEventSchema = new mongoose.Schema(
 
 const civicComplaintSchema = new mongoose.Schema(
   {
-    // COMPLAINT REFERENCE
-
     complaintNumber: {
       type: String,
       unique: true,
       index: true
     },
-
-    // COMPLAINT CATEGORY
 
     category: {
       type: String,
@@ -57,13 +53,15 @@ const civicComplaintSchema = new mongoose.Schema(
         "Garbage collection",
         "Road damage / pothole",
         "Water complaint",
-        "Flooding complaint"
+        "Urban water complaint",
+        "Sewerage complaint",
+        "Sanitation complaint",
+        "Flooding complaint",
+        "Beautification complaint"
       ],
       default: "Garbage collection",
       index: true
     },
-
-    // COMPLAINT DETAILS
 
     description: {
       type: String,
@@ -86,8 +84,6 @@ const civicComplaintSchema = new mongoose.Schema(
       maxlength: 100
     },
 
-    // CITIZEN DETAILS
-
     citizenName: {
       type: String,
       required: true,
@@ -109,8 +105,6 @@ const civicComplaintSchema = new mongoose.Schema(
       trim: true,
       maxlength: 20
     },
-
-    // COMPLAINT STATUS
 
     status: {
       type: String,
@@ -135,8 +129,6 @@ const civicComplaintSchema = new mongoose.Schema(
       default: "Normal"
     },
 
-    // DEPARTMENT ASSIGNMENT
-
     assignedDepartment: {
       type: String,
       default: "Sanitation Department",
@@ -149,16 +141,12 @@ const civicComplaintSchema = new mongoose.Schema(
       trim: true
     },
 
-    // RESOLUTION DETAILS
-
     resolutionNote: {
       type: String,
       default: "",
       trim: true,
       maxlength: 1000
     },
-
-    // COMPLAINT SOURCE
 
     source: {
       type: String,
@@ -203,8 +191,6 @@ const civicComplaintSchema = new mongoose.Schema(
       default: null
     },
 
-    // EVIDENCE INTEGRATION STATUS
-
     evidence_status: {
       type: String,
       enum: [
@@ -248,23 +234,49 @@ civicComplaintSchema.pre("validate", function () {
     const stamp = Date.now().toString().slice(-8);
 
     const prefix = {
+      "Garbage collection": "NPR-GC",
       "Road damage / pothole": "NPR-RD",
       "Water complaint": "NPR-WT",
-      "Flooding complaint": "NPR-FL"
+      "Urban water complaint": "NPR-UW",
+      "Sewerage complaint": "NPR-SW",
+      "Sanitation complaint": "NPR-SN",
+      "Flooding complaint": "NPR-FL",
+      "Beautification complaint": "NPR-BT"
     }[this.category] || "NPR-GC";
 
     this.complaintNumber = `${prefix}-${stamp}`;
   }
 
-  if (this.category === "Road damage / pothole") {
-    this.assignedDepartment =
-      "Roads & Infrastructure Department";
-  } else if (this.category === "Garbage collection") {
-    this.assignedDepartment = "Sanitation Department";
-  } else if (this.category === "Water complaint") {
-    this.assignedDepartment = "Water Supply and Drainage Department";
-  } else if (this.category === "Flooding complaint") {
-    this.assignedDepartment = "Flood Control and Drainage Department";
+  // Department assignment
+
+  const departmentMap = {
+    "Road damage / pothole":
+      "Roads & Infrastructure Department",
+
+    "Garbage collection":
+      "Sanitation Department",
+
+    "Water complaint":
+      "Water Supply and Drainage Department",
+
+    "Urban water complaint":
+      "Urban Water Supply Department",
+
+    "Sewerage complaint":
+      "Sewerage and Drainage Department",
+
+    "Sanitation complaint":
+      "Sanitation Department",
+
+    "Flooding complaint":
+      "Flood Control and Drainage Department",
+
+    "Beautification complaint":
+      "Urban Beautification and Public Spaces Department"
+  };
+
+  if (departmentMap[this.category]) {
+    this.assignedDepartment = departmentMap[this.category];
   }
 });
 

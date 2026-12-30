@@ -124,10 +124,8 @@ const AIS_API_ROOT = AIS_API_BASE.endsWith('/api')
   : `${AIS_API_BASE}/api`;
 
 function getAISApiCandidates(path) {
-  if (AIS_API_BASE.endsWith('/api')) {
-    return [`${AIS_API_BASE}${path}`];
-  }
-  return [`${AIS_API_BASE}/api${path}`, `${AIS_API_BASE}${path}`];
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return [`${AIS_API_ROOT}${normalizedPath}`];
 }
 
 function parseAISCSV(text) {
@@ -272,28 +270,7 @@ function AISPerformanceChart({ selectedDepartment }) {
 
       // Try common AIS route shapes. Keep the base URL compatible with
       // REACT_APP_API_URL values that either include /api or stop at the host.
-      const base = AIS_API_BASE;
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
-      const candidates = [
-            csvUrl,
-            ...(base.endsWith('/api') ? [
-            `${base}/ais?limit=500`,
-            `${base}/ais`,
-            `${base}/vessels?limit=500`,
-            `${base}/ais/vessels?limit=500`,
-            `${base}/v1/ais?limit=500`,
-          ]
-        : [
-            `${base}/api/ais?limit=500`,
-            `${base}/api/ais`,
-            `${base}/api/vessels?limit=500`,
-            `${base}/api/ais/vessels?limit=500`,
-            `${base}/api/v1/ais?limit=500`,
-            `${base}/ais?limit=500`,
-            `${base}/ais`,
-            `${base}/vessels?limit=500`,
-          ]),
-      ];
+      const candidates = getAISApiCandidates('/ais?limit=500');
 
       let lastError = null;
       for (const url of candidates) {
@@ -490,28 +467,7 @@ function AISDepartmentRegister({ selectedDepartment }) {
       setLoading(true);
       setError('');
 
-      const base = AIS_API_BASE;
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
-      const candidates = [
-            csvUrl,
-            ...(base.endsWith('/api') ? [
-            `${base}/ais?limit=500`,
-            `${base}/ais`,
-            `${base}/vessels?limit=500`,
-            `${base}/ais/vessels?limit=500`,
-            `${base}/v1/ais?limit=500`,
-          ]
-        : [
-            `${base}/api/ais?limit=500`,
-            `${base}/api/ais`,
-            `${base}/api/vessels?limit=500`,
-            `${base}/api/ais/vessels?limit=500`,
-            `${base}/api/v1/ais?limit=500`,
-            `${base}/ais?limit=500`,
-            `${base}/ais`,
-            `${base}/vessels?limit=500`,
-          ]),
-      ];
+      const candidates = getAISApiCandidates('/ais?limit=500');
 
       let lastError = null;
       for (const url of candidates) {
@@ -707,7 +663,6 @@ function ZoneIntelligenceView() {
       setError('');
 
       const base = AIS_API_BASE;
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
       const candidates = [
         ...(base.endsWith('/api')
           ? [
@@ -892,7 +847,7 @@ function ZoneIntelligenceView() {
 
       <div className="mc-dept-data-note">
         <Activity size={14} /> {aisSource
-          ? 'Source: public/AIS_file(20261029-073355).csv. The CSV contains global vessel AIS data (MMSI, BaseDateTime, LAT, LON, SOG, VesselType); it does not contain Maharashtra zones or risk scores, so risk remains Unknown unless a real risk field is supplied.'
+          ? 'Source: public/AIS_file.csv. The CSV contains global vessel AIS data (MMSI, BaseDateTime, LAT, LON, SOG, VesselType); it does not contain Maharashtra zones or risk scores, so risk remains Unknown unless a real risk field is supplied.'
           : 'Risk labels use values returned by the API where possible; numeric risk scores are categorized as Low (below 40), Moderate (40–74), and High (75 or above). Verify these thresholds against your backend risk model.'}
       </div>
     </div>
@@ -1049,7 +1004,6 @@ function ProjectsMonitoringView() {
       setLoading(true);
       setError('');
       const base = AIS_API_BASE;
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
       const projectUrls = base.endsWith('/api')
         ? [`${base}/projects`, `${base}/projects/monitoring`, `${base}/v1/projects`]
         : [`${base}/api/projects`, `${base}/api/projects/monitoring`, `${base}/api/v1/projects`, `${base}/projects`];
@@ -1195,7 +1149,7 @@ function ProjectsMonitoringView() {
         ) : error ? (
           <div role="alert" style={{ padding: 14, color: '#ffb0b0', fontSize: 12 }}>
             <strong>Unable to load monitoring data.</strong><p>{error}</p>
-            <p>Place <code>AIS_file(20261029-073355).csv</code> in the React app's <code>public</code> folder, or expose a project endpoint such as <code>/api/projects</code>.</p>
+            <p>Place <code>AIS_file.csv</code> in the React app's <code>public</code> folder, or expose a project endpoint such as <code>/api/projects</code>.</p>
           </div>
         ) : visibleRecords.length === 0 ? (
           <div style={{ padding: 18, color: '#a9bdce', fontSize: 12 }}>No records match the current search or status filter.</div>
@@ -1543,7 +1497,6 @@ function FieldExecutionView() {
             `${base}/api/execution/tasks`, `${base}/api/tasks/field`,
             `${base}/field-execution`,
           ];
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
       const candidates = [
         ...fieldUrls.map((url) => ({ url, kind: 'field' })),
         { url: `${AIS_API_ROOT}/ais?limit=5000`, kind: 'ais' },
@@ -1691,7 +1644,7 @@ function FieldExecutionView() {
         ) : error ? (
           <div role="alert" style={{ padding: 14, color: '#ffb0b0', fontSize: 12 }}>
             <strong>Unable to load Field Execution data.</strong><p>{error}</p>
-            <p>Place <code>AIS_file(20261029-073355).csv</code> in the React app's <code>public</code> folder, or expose a field-task endpoint such as <code>/api/field-execution</code>.</p>
+            <p>Place <code>AIS_file.csv</code> in the React app's <code>public</code> folder, or expose a field-task endpoint such as <code>/api/field-execution</code>.</p>
           </div>
         ) : visibleRecords.length === 0 ? (
           <div style={{ padding: 18, color: '#a9bdce', fontSize: 12 }}>No records match the current search or status filter.</div>
@@ -1821,14 +1774,8 @@ function AISOverviewStat() {
     let cancelled = false;
     async function loadAISCount() {
       setLoading(true);
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
       const base = AIS_API_BASE;
-      const urls = [
-        csvUrl,
-        ...(base.endsWith('/api')
-          ? [`${base}/ais?limit=5000`, `${base}/ais`, `${base}/vessels?limit=5000`]
-          : [`${base}/api/ais?limit=5000`, `${base}/api/ais`, `${base}/api/vessels?limit=5000`, `${base}/ais?limit=5000`, `${base}/ais`]),
-      ];
+      const urls = getAISApiCandidates('/ais?limit=5000');
       let lastError = '';
       for (const url of urls) {
         try {
@@ -1885,14 +1832,8 @@ function AISVesselCountStat() {
     let cancelled = false;
 
     async function loadAISVesselCount() {
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
       const base = AIS_API_BASE;
-      const urls = [
-        csvUrl,
-        ...(base.endsWith('/api')
-          ? [`${base}/ais?limit=5000`, `${base}/ais`, `${base}/vessels?limit=5000`]
-          : [`${base}/api/ais?limit=5000`, `${base}/api/ais`, `${base}/api/vessels?limit=5000`, `${base}/ais?limit=5000`, `${base}/ais`]),
-      ];
+      const urls = getAISApiCandidates('/ais?limit=5000');
 
       let lastError = '';
       for (const url of urls) {
@@ -2059,19 +2000,7 @@ function TotalProjectsStat() {
 
       // If there is no project API data, show a clearly labelled AIS count.
       // AIS vessel positions must never be presented as project records.
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
-      const aisUrls = [
-        csvUrl,
-        ...(base.endsWith('/api')
-          ? [`${base}/ais?limit=5000`, `${base}/ais`, `${base}/vessels?limit=5000`]
-          : [
-              `${base}/api/ais?limit=5000`,
-              `${base}/api/ais`,
-              `${base}/api/vessels?limit=5000`,
-              `${base}/ais?limit=5000`,
-              `${base}/ais`,
-            ]),
-      ];
+      const aisUrls = getAISApiCandidates('/ais?limit=5000');
 
       const aisResults = await Promise.allSettled(
         aisUrls.map(async (url) => {
@@ -3251,11 +3180,8 @@ function AISCommandOverview() {
     async function loadAIS() {
       setLoading(true);
       setError('');
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
-      const apiUrls = AIS_API_BASE.endsWith('/api')
-        ? [`${AIS_API_BASE}/ais?limit=10000`, `${AIS_API_BASE}/ais`, `${AIS_API_BASE}/vessels?limit=10000`]
-        : [`${AIS_API_BASE}/api/ais?limit=10000`, `${AIS_API_BASE}/api/ais`, `${AIS_API_BASE}/api/vessels?limit=10000`, `${AIS_API_BASE}/ais?limit=10000`];
-      const candidates = [...apiUrls, csvUrl];
+      const apiUrls = getAISApiCandidates('/ais?limit=10000');
+      const candidates = apiUrls; // Use the configured /api/ais endpoint; no undefined CSV fallback.
       let lastError = null;
       for (const url of candidates) {
         try {
@@ -3343,7 +3269,7 @@ function AISCommandOverview() {
         <div><div style={{color:'#64b9ee',fontSize:9,fontWeight:800,letterSpacing:1}}>UCCIS / AIS DATA MONITORING</div><h2 style={{color:'#f1f7fc',fontSize:18,margin:'3px 0'}}>AIS Vessel Overview</h2><div style={{...smallLabel,fontSize:10}}>Vessel positions, movement, vessel types and feed coverage</div></div>
         <div style={{display:'flex',alignItems:'center',gap:10}}><span style={{color:'#9bb6c9',fontSize:9}}>{loading ? 'Loading AIS…' : `${source} · ${fmt(data.valid.length)} valid records`}</span><button type="button" onClick={()=>setRefreshKey(v=>v+1)} disabled={loading} style={{background:'#0b2b42',border:'1px solid #28516d',color:'#d9efff',borderRadius:5,padding:'7px 10px',fontSize:10,cursor:'pointer'}}>{loading?'Loading…':'Refresh AIS'}</button></div>
       </div>
-      {error && <div role="alert" style={{color:'#ffb4b4',fontSize:11,padding:10,background:'#321d25',borderRadius:6,marginBottom:10}}>{error} · Confirm AIS_file(20261029-073355).csv is inside frontend/public.</div>}
+      {error && <div role="alert" style={{color:'#ffb4b4',fontSize:11,padding:10,background:'#321d25',borderRadius:6,marginBottom:10}}>{error} · Confirm AIS_file.csv is inside frontend/public.</div>}
       <div style={gridStyle}>
         <div style={kpiStyle}><span style={smallLabel}>AIS RECORDS</span><strong style={metricStyle}>{loading?'…':fmt(data.valid.length)}</strong><span style={smallLabel}>Valid coordinate rows</span></div>
         <div style={kpiStyle}><span style={smallLabel}>UNIQUE VESSELS</span><strong style={metricStyle}>{loading?'…':fmt(data.uniqueVessels)}</strong><span style={smallLabel}>Distinct MMSI identifiers</span></div>
@@ -3411,7 +3337,7 @@ function AISFilterResults({ filters }) {
     async function loadAIS() {
       setLoading(true);
       setError('');
-      const csvUrl = `${process.env.PUBLIC_URL || ''}/AIS_file(20261029-073355).csv`;
+      const aisUrl = `${AIS_API_ROOT}/ais?limit=10000`;
       try {
         const response = await fetch(aisUrl, { headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error(`${response.status} ${response.statusText} while loading ${aisUrl}`);
