@@ -13,89 +13,97 @@ import {
 ========================= */
 
 import MinisterDashboard
-from "../pages/MinisterDashboard";
+  from "../pages/MinisterDashboard";
 
 import ReplayCenter
-from "../pages/ReplayCenter";
+  from "../pages/ReplayCenter";
 
 /* =========================
    PHASE 2 — MINISTERIAL LAYER
 ========================= */
 
 import MinisterOperationalCenter
-from "../pages/MinisterOperationalCenter";
+  from "../pages/MinisterOperationalCenter";
 
 /* =========================
    PHASE 3 — SECRETARY LAYER
 ========================= */
 
 import PrincipalSecretaryDashboard
-from "../pages/PrincipalSecretaryDashboard";
+  from "../pages/PrincipalSecretaryDashboard";
 
 /* =========================
    PHASE 4 — OSD + FIELD
 ========================= */
 
 import OSDOperationalCenter
-from "../pages/OSDOperationalCenter";
+  from "../pages/OSDOperationalCenter";
 
 import FieldOperationsDashboard
-from "../pages/FieldOperationsDashboard";
+  from "../pages/FieldOperationsDashboard";
 
 /* =========================
    PHASE 5 — REPLAY STORY
 ========================= */
 
 import ReplayStoryPage
-from "../pages/ReplayStoryPage";
+  from "../pages/ReplayStoryPage";
 
 /* =========================
    PHASE 6 — REPLAY VALIDATION
 ========================= */
 
 import ReplayValidationPage
-from "../pages/ReplayValidationPage";
+  from "../pages/ReplayValidationPage";
 
 /* =========================
    PHASE 7 — LIVE OPERATIONS
 ========================= */
 
 import LiveOperationsPage
-from "../pages/LiveOperationsPage";
+  from "../pages/LiveOperationsPage";
 
 /* =========================
    PHASE 8 — TECHNICAL LAYER
 ========================= */
 
 import TechnicalInspectionPage
-from "../technical/pages/TechnicalInspectionPage";
+  from "../technical/pages/TechnicalInspectionPage";
 
 import AdminModePage
-from "../technical/pages/AdminModePage";
+  from "../technical/pages/AdminModePage";
 
 import AuditModePage
-from "../technical/pages/AuditModePage";
+  from "../technical/pages/AuditModePage";
 
 /* =========================
    PHASE 9 — RELIABILITY
 ========================= */
 
 import ReliabilityOperationsPage
-from "../pages/ReliabilityOperationsPage";
+  from "../pages/ReliabilityOperationsPage";
 
 /* =========================
    PHASE 10 — PILOT PROOF
 ========================= */
 
 import MinisterialPilotProofPage
-from "../pages/MinisterialPilotProofPage";
+  from "../pages/MinisterialPilotProofPage";
 
 /* =========================
    UNIFIED DASHBOARD
 ========================= */
 
 import UCCISUnifiedDashboard
-from "../pages/UCCISUnifiedDashboard";
+  from "../pages/UCCISUnifiedDashboard";
+
+/* =========================
+   NAGARPRANALI COMPLAINTS
+========================= */
+
+import NagarpranaliAdditionalComplaints
+  from "../nagarpranali/NagarpranaliAdditionalComplaints";
+
 
 export default function AppRoutes() {
 
@@ -237,6 +245,38 @@ export default function AppRoutes() {
       />
 
       {/* =========================
+          NAGARPRANALI COMPLAINT ROUTES
+      ========================= */}
+
+      <Route
+        path="/nagarpranali/urban-water"
+        element={
+          <NagarpranaliAdditionalComplaints />
+        }
+      />
+
+      <Route
+        path="/nagarpranali/sewerage"
+        element={
+          <NagarpranaliAdditionalComplaints />
+        }
+      />
+
+      <Route
+        path="/nagarpranali/sanitation"
+        element={
+          <NagarpranaliAdditionalComplaints />
+        }
+      />
+
+      <Route
+        path="/nagarpranali/beautification"
+        element={
+          <NagarpranaliAdditionalComplaints />
+        }
+      />
+
+      {/* =========================
           FALLBACK ROUTE
       ========================= */}
 
@@ -249,21 +289,15 @@ export default function AppRoutes() {
             <div className="bg-white p-10 rounded-2xl shadow-xl text-center">
 
               <h1 className="text-6xl font-bold text-red-600">
-
                 404
-
               </h1>
 
               <p className="mt-4 text-2xl font-semibold">
-
                 Operational Route Not Found
-
               </p>
 
               <p className="mt-3 text-gray-500">
-
                 Requested operational layer unavailable.
-
               </p>
 
             </div>

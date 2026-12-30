@@ -5,20 +5,70 @@ const { requireAuth } = require("../../middleware/authMiddleware");
 
 const router = express.Router();
 
-// Citizen-facing complaint submission (public)
+// =====================================================
+// CITIZEN-FACING COMPLAINT SUBMISSION (PUBLIC)
+// =====================================================
+
+// Existing complaint modules
 router.post("/garbage", controller.createGarbageComplaint);
 router.post("/road", controller.createRoadComplaint);
 router.post("/water", controller.createWaterComplaint);
 router.post("/flooding", controller.createFloodingComplaint);
 
-// Local artifact ledger lookup (staff authentication required)
-router.get("/artifacts/:artifactId", requireAuth, controller.getLocalArtifact);
+// New complaint modules
+router.post(
+  "/urban-water",
+  controller.createUrbanWaterComplaint
+);
 
-// Citizen complaint tracking (public)
-router.get("/track/:complaintNumber", controller.trackComplaint);
+router.post(
+  "/sewerage-sanitation",
+  controller.createSewerageComplaint
+);
 
-// Staff operations (authentication required)
-router.get("/complaints", requireAuth, controller.listComplaints);
-router.patch("/complaints/:id", requireAuth, controller.updateComplaint);
+router.post(
+  "/beautification",
+  controller.createBeautificationComplaint
+);
+
+// =====================================================
+// LOCAL BUCKET ARTIFACT LEDGER LOOKUP
+// STAFF AUTHENTICATION REQUIRED
+// =====================================================
+
+router.get(
+  "/artifacts/:artifactId",
+  requireAuth,
+  controller.getLocalArtifact
+);
+
+// =====================================================
+// CITIZEN COMPLAINT TRACKING (PUBLIC)
+// =====================================================
+
+router.get(
+  "/track/:complaintNumber",
+  controller.trackComplaint
+);
+
+// =====================================================
+// STAFF OPERATIONS (AUTHENTICATION REQUIRED)
+// =====================================================
+
+router.get(
+  "/complaints",
+  requireAuth,
+  controller.listComplaints
+);
+
+router.patch(
+  "/complaints/:id",
+  requireAuth,
+  controller.updateComplaint
+);
+
+// =====================================================
+// EXPORT ROUTER
+// =====================================================
 
 module.exports = router;
