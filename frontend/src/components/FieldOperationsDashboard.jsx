@@ -1,70 +1,78 @@
-// src/pages/FieldOperationsDashboard.jsx
-
-import React from "react";
-
-import {
-  fieldTaskAdapter
-} from "../governance/adapters/fieldTaskAdapter";
-
-import FieldTaskCard
-from "../components/governance/FieldTaskCard";
-
-import ETATracker
-from "../components/governance/ETATracker";
-
-import GeoLocationPanel
-from "../components/governance/GeoLocationPanel";
-
-import ProofUploadPanel
-from "../components/governance/ProofUploadPanel";
-
-import AcknowledgementFlowPanel
-from "../components/governance/AcknowledgementFlowPanel";
-
-import EscalationContactCard
-from "../components/governance/EscalationContactCard";
+import React, { useState } from "react";
+import { Clock, MapPin, PhoneCall, Wrench } from "lucide-react";
+import { fieldTaskAdapter } from "../governance/adapters/fieldTaskAdapter";
+import { ProvenanceBadge } from "./EcosystemShell";
+import ProofUploadPanel from "./governance/ProofUploadPanel";
+import AcknowledgementFlowPanel from "./governance/AcknowledgementFlowPanel";
 
 export default function FieldOperationsDashboard() {
+  const data = fieldTaskAdapter();
+  const baseTask = data.assignedTasks[0];
 
-  const data =
-    fieldTaskAdapter();
-
-  const task =
-    data.assignedTasks[0];
+  const [ackStatus, setAckStatus] = useState(baseTask.acknowledgement || "Pending");
+  const [proofCount, setProofCount] = useState(0);
 
   return (
-    <div className="p-6 space-y-6">
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+        <div>
+          <h3 style={{ margin: "0 0 6px", fontSize: 18, color: "#f8fafc" }}>
+            Assigned Field Task · {baseTask.taskId}
+          </h3>
+          <ProvenanceBadge
+            status="SIMULATED"
+            source="fieldTaskAdapter (Controlled Test Task)"
+            freshness="Static Baseline"
+          />
+        </div>
+      </div>
 
-      <h1 className="text-4xl font-bold">
-        Field Operations Dashboard
-      </h1>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: 14,
+        }}
+      >
+        <div className="rb-card">
+          <div className="rb-card-icon"><Wrench size={20} /></div>
+          <h3>{baseTask.title}</h3>
+          <p>Priority: <strong>{baseTask.priority}</strong> · Assigned: {baseTask.assignedOfficer}</p>
+        </div>
 
-      <FieldTaskCard
-        task={task}
-      />
+        <div className="rb-card">
+          <div className="rb-card-icon"><MapPin size={20} /></div>
+          <h3>Location</h3>
+          <p>{baseTask.location}</p>
+        </div>
 
-      <ETATracker
-        eta={task.eta}
-      />
+        <div className="rb-card">
+          <div className="rb-card-icon"><Clock size={20} /></div>
+          <h3>Target ETA</h3>
+          <p>{baseTask.eta} · Evidence attached: {proofCount}</p>
+        </div>
 
-      <GeoLocationPanel
-        location={task.location}
-      />
+        <div className="rb-card">
+          <div className="rb-card-icon"><PhoneCall size={20} /></div>
+          <h3>Escalation Contact</h3>
+          <p>{baseTask.escalationContact}</p>
+        </div>
+      </div>
 
-      <ProofUploadPanel />
-
-      <AcknowledgementFlowPanel
-        acknowledgement={
-          task.acknowledgement
-        }
-      />
-
-      <EscalationContactCard
-        contact={
-          task.escalationContact
-        }
-      />
-
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: 14,
+        }}
+      >
+        <AcknowledgementFlowPanel
+          acknowledgement={ackStatus}
+          onAcknowledge={() => setAckStatus("Acknowledged")}
+          onComplete={() => setAckStatus("Verified & Closed")}
+        />
+        <ProofUploadPanel onProofUploaded={() => setProofCount((c) => c + 1)} />
+      </div>
     </div>
   );
 }

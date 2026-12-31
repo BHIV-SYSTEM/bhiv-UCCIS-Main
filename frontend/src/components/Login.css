@@ -1,505 +1,176 @@
 /* ====================================================
-   UCCIS AUTH & PORTAL SELECTION — ENTERPRISE THEME
+   UCCIS PROFESSIONAL SIGN-IN PAGE
 ==================================================== */
 
-.uccis-auth-page {
+.uccis-signin-page {
+  position: relative;
   min-height: 100vh;
   width: 100%;
-  padding: 28px 24px 40px;
-  background:
-    radial-gradient(900px 500px at 10% 0%, rgba(14, 116, 144, 0.22), transparent 60%),
-    radial-gradient(800px 500px at 90% 100%, rgba(37, 99, 235, 0.16), transparent 60%),
-    #06111e;
-  color: #e2e8f0;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 40px 20px;
   display: flex;
+  align-items: center;
   justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(980px 560px at 14% 8%, rgba(14, 165, 233, 0.16), transparent 60%),
+    radial-gradient(880px 560px at 86% 92%, rgba(37, 99, 235, 0.18), transparent 60%),
+    #050f1b;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #e2e8f0;
 }
 
-.uccis-auth-page *,
-.uccis-auth-page *::before,
-.uccis-auth-page *::after {
+.uccis-signin-page *,
+.uccis-signin-page *::before,
+.uccis-signin-page *::after {
   box-sizing: border-box;
 }
 
-.uccis-shell {
-  width: 100%;
-  max-width: 1080px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.uccis-shell--wide {
-  max-width: 1140px;
+.uccis-backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85), transparent 78%);
+  pointer-events: none;
 }
 
 /* ====================================================
-   TOP BAR
+   SIGN-IN CARD
 ==================================================== */
 
-.uccis-topbar {
+.uccis-signin-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 540px;
+  min-height: 610px;
+  padding: 48px 46px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(13, 28, 46, 0.96), rgba(9, 20, 34, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(56, 189, 248, 0.06) inset;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  flex-direction: column;
+  justify-content: center;
 }
 
-.uccis-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.uccis-card-accent {
+  position: absolute;
+  top: 0;
+  left: 36px;
+  right: 36px;
+  height: 3px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, transparent, #0ea5e9, #3b82f6, transparent);
 }
 
-.uccis-brand-mark {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+/* ====================================================
+   HEADER
+==================================================== */
+
+.uccis-signin-header {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.uccis-signin-logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 18px;
   background: linear-gradient(135deg, #0ea5e9, #2563eb);
-  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.28);
+  box-shadow:
+    0 14px 32px rgba(14, 165, 233, 0.32),
+    0 0 0 4px rgba(14, 165, 233, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-  font-weight: 800;
   color: #ffffff;
-  letter-spacing: 0.5px;
-  flex-shrink: 0;
 }
 
-.uccis-brand-text h1 {
+.uccis-signin-header h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 800;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   color: #f8fafc;
-  line-height: 1.15;
 }
 
-.uccis-brand-text p {
-  margin: 3px 0 0;
+.uccis-signin-brand-sub {
+  margin: 6px 0 0;
   font-size: 12.5px;
-  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #64748b;
 }
 
-.uccis-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.24);
-  color: #7dd3fc;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.uccis-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 15px;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: rgba(15, 23, 42, 0.7);
+.uccis-signin-subtitle {
+  margin: 14px 0 0;
+  font-size: 15px;
   color: #cbd5e1;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.uccis-back-btn:hover:not(:disabled) {
-  border-color: #38bdf8;
-  color: #ffffff;
-  background: rgba(14, 165, 233, 0.12);
 }
 
 /* ====================================================
-   PORTAL SELECTION PANEL
+   FORM CONTROLS
 ==================================================== */
 
-.uccis-portal-panel {
-  background: rgba(11, 24, 39, 0.86);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 18px;
-  padding: 28px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-}
-
-.uccis-section-head {
-  margin-bottom: 24px;
-}
-
-.uccis-eyebrow {
-  display: inline-block;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  color: #38bdf8;
-  text-transform: uppercase;
-}
-
-.uccis-section-head h2 {
-  margin: 0 0 6px;
-  font-size: 24px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.uccis-section-head p {
-  margin: 0;
-  font-size: 14px;
-  color: #94a3b8;
-}
-
-/* SYMMETRICAL 6-COLUMN GRID: 3 ON TOP (SPAN 2), 2 ON BOTTOM (SPAN 3) */
-.uccis-portal-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.uccis-portal-card {
+.uccis-signin-form {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 20px;
-  border-radius: 14px;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  background: linear-gradient(160deg, rgba(16, 35, 56, 0.92), rgba(9, 21, 35, 0.96));
-  color: #e2e8f0;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.uccis-portal-card--top {
-  grid-column: span 2;
-}
-
-.uccis-portal-card--bottom {
-  grid-column: span 3;
-}
-
-.uccis-portal-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent-border, rgba(56, 189, 248, 0.55));
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
-}
-
-.uccis-portal-card:focus-visible {
-  outline: 2px solid #38bdf8;
-  outline-offset: 2px;
-}
-
-.uccis-portal-card-head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.uccis-icon-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent-bg, rgba(56, 189, 248, 0.14));
-  color: var(--accent-color, #38bdf8);
-  border: 1px solid var(--accent-border, rgba(56, 189, 248, 0.25));
-  flex-shrink: 0;
-}
-
-.uccis-icon-badge--lg {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-}
-
-.uccis-role-badge {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--accent-bg, rgba(56, 189, 248, 0.12));
-  color: var(--accent-color, #7dd3fc);
-  border: 1px solid var(--accent-border, rgba(56, 189, 248, 0.24));
-}
-
-.uccis-portal-title {
-  margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.uccis-portal-desc {
-  margin: 0 0 14px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #94a3b8;
-}
-
-.uccis-feature-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.uccis-feature-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: #cbd5e1;
-  text-align: left;
-}
-
-.uccis-check-icon {
-  color: var(--accent-color, #38bdf8);
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.uccis-portal-action {
-  margin-top: auto;
-  padding-top: 16px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent-color, #38bdf8);
-  border-top: 1px solid rgba(148, 163, 184, 0.1);
-}
-
-/* ACCENT TOKENS */
-.uccis-accent--indigo {
-  --accent-color: #818cf8;
-  --accent-bg: rgba(99, 102, 241, 0.14);
-  --accent-border: rgba(129, 140, 248, 0.35);
-}
-
-.uccis-accent--sky {
-  --accent-color: #38bdf8;
-  --accent-bg: rgba(14, 165, 233, 0.14);
-  --accent-border: rgba(56, 189, 248, 0.35);
-}
-
-.uccis-accent--emerald {
-  --accent-color: #34d399;
-  --accent-bg: rgba(16, 185, 129, 0.14);
-  --accent-border: rgba(52, 211, 153, 0.35);
-}
-
-.uccis-accent--amber {
-  --accent-color: #fbbf24;
-  --accent-bg: rgba(245, 158, 11, 0.14);
-  --accent-border: rgba(251, 191, 36, 0.35);
-}
-
-.uccis-accent--violet {
-  --accent-color: #c084fc;
-  --accent-bg: rgba(168, 85, 247, 0.14);
-  --accent-border: rgba(192, 132, 252, 0.35);
-}
-
-/* ====================================================
-   SPLIT LOGIN WORKSPACE
-==================================================== */
-
-.uccis-auth-split {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  background: rgba(11, 24, 39, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
-}
-
-/* LEFT CONTEXT PANE */
-.uccis-context-pane {
-  padding: 32px;
-  background: linear-gradient(165deg, rgba(16, 37, 59, 0.95), rgba(8, 20, 34, 0.98));
-  border-right: 1px solid rgba(148, 163, 184, 0.14);
-  display: flex;
-  flex-direction: column;
-}
-
-.uccis-context-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.uccis-context-title {
-  margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.uccis-context-desc {
-  margin: 0 0 22px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: #94a3b8;
-}
-
-.uccis-capabilities-box {
-  padding: 18px;
-  border-radius: 12px;
-  background: rgba(6, 17, 30, 0.55);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  margin-bottom: 20px;
-}
-
-.uccis-capabilities-box h3 {
-  margin: 0 0 12px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-
-.uccis-context-note {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: rgba(14, 165, 233, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.18);
-  color: #93c5fd;
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-
-/* RIGHT FORM PANE */
-.uccis-form-pane {
-  padding: 34px 36px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: rgba(9, 20, 34, 0.96);
-}
-
-.uccis-form-head {
-  margin-bottom: 22px;
-}
-
-.uccis-form-head h2 {
-  margin: 0 0 6px;
-  font-size: 24px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.uccis-form-head p {
-  margin: 0;
-  font-size: 13.5px;
-  color: #94a3b8;
-  line-height: 1.5;
-}
-
-/* CITIZEN SIGN-IN / SIGN-UP TABS */
-.uccis-mode-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 4px;
-  margin-bottom: 20px;
-  border-radius: 10px;
-  background: #06111e;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-}
-
-.uccis-mode-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 12px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.uccis-mode-tab.is-active {
-  background: linear-gradient(135deg, #0284c7, #2563eb);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
-
-/* FORM CONTROLS */
-.uccis-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  gap: 22px;
 }
 
 .uccis-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 9px;
 }
 
 .uccis-field label {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #cbd5e1;
+  letter-spacing: 0.2px;
 }
 
-.uccis-input-group {
+.uccis-input-box {
+  position: relative;
   display: flex;
   align-items: center;
-  height: 46px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 1px solid #26425f;
-  background: #071422;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  height: 54px;
+  padding: 0 15px;
+  border-radius: 12px;
+  border: 1px solid #25415e;
+  background: #071320;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.uccis-input-group:focus-within {
+.uccis-input-box:hover {
+  border-color: #365c82;
+}
+
+.uccis-input-box:focus-within {
   border-color: #38bdf8;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  background: #081728;
+  box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.16);
 }
 
-.uccis-input-icon {
+.uccis-field-icon {
   color: #64748b;
   flex-shrink: 0;
-  margin-right: 10px;
+  margin-right: 12px;
+  transition: color 0.2s ease;
 }
 
-.uccis-input-group input {
+.uccis-input-box:focus-within .uccis-field-icon {
+  color: #38bdf8;
+}
+
+.uccis-input-box input {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -507,30 +178,240 @@
   outline: none;
   background: transparent !important;
   color: #f8fafc !important;
-  font-size: 14px;
+  font-size: 15px;
+  font-family: inherit;
 }
 
-.uccis-input-group input::placeholder {
+.uccis-input-box input::placeholder {
   color: #64748b;
 }
 
-/* Override Chrome/Edge white autofill background */
-.uccis-input-group input:-webkit-autofill,
-.uccis-input-group input:-webkit-autofill:hover,
-.uccis-input-group input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 100px #071422 inset !important;
+.uccis-input-box input:-webkit-autofill,
+.uccis-input-box input:-webkit-autofill:hover,
+.uccis-input-box input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px #071320 inset !important;
   -webkit-text-fill-color: #f8fafc !important;
   caret-color: #f8fafc;
 }
 
-.uccis-eye-btn {
+/* ====================================================
+   CUSTOM STYLED ROLE DROPDOWN
+==================================================== */
+
+.uccis-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.uccis-dropdown-trigger {
+  width: 100%;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #25415e;
+  background: #071320;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.uccis-dropdown-trigger.has-value {
+  color: #f8fafc;
+}
+
+.uccis-dropdown-trigger:hover:not(:disabled) {
+  border-color: #365c82;
+}
+
+.uccis-dropdown.is-open .uccis-dropdown-trigger,
+.uccis-dropdown-trigger:focus-visible {
+  outline: none;
+  border-color: #38bdf8;
+  background: #081728;
+  box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.16);
+}
+
+.uccis-dropdown-value {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.uccis-role-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  background: rgba(100, 116, 139, 0.14);
+  color: #64748b;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.uccis-role-chip.is-selected {
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+}
+
+.uccis-dropdown-text {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uccis-dropdown-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.uccis-role-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+.uccis-dropdown-chevron {
+  color: #94a3b8;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.uccis-dropdown.is-open .uccis-dropdown-chevron {
+  transform: rotate(180deg);
+  color: #38bdf8;
+}
+
+/* FLOATING POPOVER MENU */
+.uccis-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 6px;
+  border-radius: 14px;
+  background: #0b1b2e;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(148, 163, 184, 0.08) inset;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: uccis-menu-in 0.14s ease-out;
+}
+
+@keyframes uccis-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.uccis-dropdown-option {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.uccis-dropdown-option:hover {
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.uccis-dropdown-option.is-selected {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.uccis-option-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.uccis-option-icon {
   width: 32px;
   height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.uccis-dropdown-option:hover .uccis-option-icon,
+.uccis-dropdown-option.is-selected .uccis-option-icon {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+.uccis-option-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.uccis-option-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.uccis-option-hint {
+  font-size: 11.5px;
+  color: #7c93ad;
+}
+
+.uccis-option-check {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+/* ====================================================
+   PASSWORD TOGGLE, ERRORS & SUBMIT
+==================================================== */
+
+.uccis-eye-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
   background: transparent;
   color: #7dd3fc;
   cursor: pointer;
@@ -538,279 +419,117 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.uccis-eye-btn:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.12);
+.uccis-eye-toggle:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.14);
   color: #ffffff;
 }
 
-.uccis-error {
+.uccis-signin-error {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 11px 13px;
-  border-radius: 10px;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 12px;
   border: 1px solid rgba(248, 113, 113, 0.45);
   background: rgba(127, 29, 29, 0.35);
   color: #fecaca;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.45;
 }
 
-.uccis-error svg {
+.uccis-signin-error svg {
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 2px;
   color: #f87171;
 }
 
-.uccis-submit-btn {
+.uccis-signin-btn {
   width: 100%;
-  height: 48px;
-  margin-top: 4px;
+  height: 54px;
+  margin-top: 6px;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #0284c7, #2563eb);
   color: #ffffff;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: 0.3px;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
-  transition: transform 0.15s ease, filter 0.2s ease;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.32);
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
 }
 
-.uccis-submit-btn:hover:not(:disabled) {
+.uccis-signin-btn:hover:not(:disabled) {
   filter: brightness(1.08);
   transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(37, 99, 235, 0.4);
 }
 
-.uccis-submit-btn:disabled {
-  opacity: 0.65;
+.uccis-signin-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.uccis-signin-btn:disabled {
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
-.uccis-form-footer {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
-  font-size: 12.5px;
-  color: #64748b;
-  text-align: center;
+.uccis-btn-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
 }
 
-.uccis-inline-link {
+.uccis-spin {
+  animation: uccis-spin 0.9s linear infinite;
+}
+
+@keyframes uccis-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.uccis-signin-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  text-align: center;
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+
+.uccis-link-btn {
   border: none;
   background: none;
   padding: 0;
   color: #38bdf8;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.uccis-inline-link:hover {
+.uccis-link-btn:hover {
   text-decoration: underline;
 }
 
-/* ====================================================
-   CITIZEN COMPLAINT SERVICES SECTION
-==================================================== */
-
-.uccis-services-section {
-  background: rgba(11, 24, 39, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 16px;
-  padding: 22px 24px;
-}
-
-.uccis-services-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.uccis-services-head h3 {
-  margin: 0 0 4px;
-  font-size: 17px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.uccis-services-head p {
-  margin: 0;
-  font-size: 13px;
-  color: #94a3b8;
-}
-
-.uccis-quick-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.uccis-secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  border-radius: 9px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(15, 23, 42, 0.65);
-  color: #cbd5e1;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.uccis-secondary-btn:hover {
-  border-color: #38bdf8;
-  color: #ffffff;
-  background: rgba(14, 165, 233, 0.12);
-}
-
-.uccis-services-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.uccis-service-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  background: rgba(9, 20, 34, 0.85);
-  color: #e2e8f0;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.uccis-service-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-border, rgba(56, 189, 248, 0.45));
-}
-
-.uccis-service-card .uccis-icon-badge {
-  margin-bottom: 12px;
-}
-
-.uccis-service-card h4 {
-  margin: 0 0 6px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.uccis-service-card p {
-  margin: 0 0 14px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #94a3b8;
-}
-
-.uccis-service-link {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent-color, #38bdf8);
-}
-
-/* ====================================================
-   FOOTER
-==================================================== */
-
-.uccis-page-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-top: 6px;
-  font-size: 12px;
-  color: #64748b;
-}
-
-.uccis-footer-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.uccis-text-link {
-  border: none;
-  background: none;
-  padding: 0;
-  color: #94a3b8;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.uccis-text-link:hover {
-  color: #38bdf8;
-}
-
-/* ====================================================
-   RESPONSIVE BREAKPOINTS
-==================================================== */
-
-@media (max-width: 960px) {
-  .uccis-portal-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .uccis-portal-card--top,
-  .uccis-portal-card--bottom {
-    grid-column: span 1;
-  }
-
-  .uccis-auth-split {
-    grid-template-columns: 1fr;
-  }
-
-  .uccis-context-pane {
-    border-right: none;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-  }
-
-  .uccis-services-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 600px) {
-  .uccis-auth-page {
-    padding: 18px 14px 28px;
+  .uccis-signin-card {
+    min-height: auto;
+    padding: 34px 22px;
   }
 
-  .uccis-topbar {
-    flex-direction: column;
-    align-items: flex-start;
+  .uccis-input-box,
+  .uccis-dropdown-trigger,
+  .uccis-signin-btn {
+    height: 50px;
   }
 
-  .uccis-portal-panel {
-    padding: 20px 16px;
-  }
-
-  .uccis-portal-grid,
-  .uccis-services-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .uccis-context-pane,
-  .uccis-form-pane {
-    padding: 24px 18px;
-  }
-
-  .uccis-services-section {
-    padding: 18px 16px;
+  .uccis-role-pill {
+    display: none;
   }
 }

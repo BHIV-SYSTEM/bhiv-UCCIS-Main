@@ -28,6 +28,8 @@ import NagarpranaliGarbage from "./nagarpranali/NagarpranaliGarbage";
 import NagarpranaliRoad from "./nagarpranali/NagarpranaliRoad";
 import NagarpranaliWater from "./nagarpranali/NagarpranaliWater";
 import NagarpranaliFlooding from "./nagarpranali/NagarpranaliFlooding";
+import NagarpranaliAdditionalComplaints from "./nagarpranali/NagarpranaliAdditionalComplaints";
+import NagarpranaliWorkspace from "./pages/NagarpranaliWorkspace";
 
 // ======================================================
 // ROLE CONFIGURATION
@@ -106,6 +108,11 @@ const ALL_STAFF_ROLES = [
   ...GROUND_WORKER_ROLES,
 ];
 
+const ALL_AUTHENTICATED_ROLES = [
+  ...ALL_STAFF_ROLES,
+  ...CITIZEN_ROLES,
+];
+
 // ======================================================
 // STAFF ACCESS WRAPPER
 // ======================================================
@@ -170,6 +177,29 @@ function App() {
       <Route
         path="/nagarpranali/flooding"
         element={<NagarpranaliFlooding />}
+      />
+
+      <Route
+        path="/nagarpranali/service/:complaintType"
+        element={<NagarpranaliAdditionalComplaints />}
+      />
+
+      <Route
+        path="/nagarpranali/workspace"
+        element={
+          <StaffOnly allowedRoles={ALL_AUTHENTICATED_ROLES}>
+            <NagarpranaliWorkspace initialTab="urban" />
+          </StaffOnly>
+        }
+      />
+
+      <Route
+        path="/nagarpranali/rural"
+        element={
+          <StaffOnly allowedRoles={ALL_AUTHENTICATED_ROLES}>
+            <NagarpranaliWorkspace initialTab="rural" />
+          </StaffOnly>
+        }
       />
 
       {/* ==========================================

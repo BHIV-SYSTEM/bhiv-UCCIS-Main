@@ -24,6 +24,7 @@ const navGroups = [
     { label: 'Field Execution', icon: ClipboardCheck, key: 'field' },
     { label: 'Grievances', icon: CircleHelp, key: 'grievances' },
     { label: 'City Operations & Portals', icon: Building2, key: 'city-operations' },
+    { label: 'Nagarpranali Urban & Rural', icon: Network, key: 'nagarpranali-workspace' },
     { label: 'Key Reports', icon: FileBarChart2, key: 'reports' },
   ]},
 ];
@@ -3464,6 +3465,7 @@ export default function MainCommandDashboard() {
     setActive(key);
     setMobileMenu(false);
     if (key === 'reports') navigate('/ais');
+    else if (key === 'nagarpranali-workspace') navigate('/nagarpranali/workspace');
     else if (key === 'projects') setNotice('');
     else if (key === 'field') setNotice('');
     else if (key === 'alerts') setNotice('');
